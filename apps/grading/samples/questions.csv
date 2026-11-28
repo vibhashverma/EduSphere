@@ -1,0 +1,4 @@
+prompt,kind,points,option_1,option_2,option_3,option_4,correct
+What does HTTP 404 mean?,single,1,Server error,Not found,Forbidden,Redirect,2
+Select all prime numbers,multi,2,2,4,5,9,1|3
+Which keyword declares a constant in JS?,single,1,var,let,const,def,3

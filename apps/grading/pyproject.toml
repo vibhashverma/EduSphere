@@ -1,0 +1,9 @@
+[project]
+name = "edusphere-grading"
+version = "1.0.0"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
