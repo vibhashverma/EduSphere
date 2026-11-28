@@ -21,6 +21,7 @@ export default defineConfig({
     fileParallelism: false, // tests share one database
     testTimeout: 20_000,
     hookTimeout: 60_000,
+    teardownTimeout: 3000,
     env: {
       NODE_ENV: 'test',
       DATABASE_URL: dbUrl ?? '',

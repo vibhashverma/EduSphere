@@ -63,6 +63,27 @@ async function assertEligible(tx: Q, user: AuthUser, a: Record<string, any>, enr
 }
 
 /**
+ * Defence against a faulty/compromised grading dependency (Incident 1 prevention): the API never trusts the grader blindly.
+ * It re-checks structural invariants with exact integer arithmetic before anything is persisted.
+ */
+export function assertGradeConsistent(questions: { id: string; points: number }[], r: { items: { question_id: string; points_awarded: string; max_points: string }[]; points: string; max_points: string; score_pct: string }) {
+  const fail = (m: string): never => { throw new Error(`grader response failed integrity check: ${m}`); };
+  if (r.items.length !== questions.length) fail('item count');
+  const byId = new Map(questions.map((q) => [q.id, q.points]));
+  let sum = 0, max = 0;
+  for (const it of r.items) {
+    const qp = byId.get(it.question_id);
+    if (qp === undefined) fail('unknown question');
+    const awarded = Math.round(Number(it.points_awarded) * 100);
+    if (awarded !== 0 && awarded !== qp! * 100) fail('points not 0 or full'); // exact-match grading rule
+    sum += awarded; max += qp! * 100;
+  }
+  if (Math.round(Number(r.points) * 100) !== sum || Math.round(Number(r.max_points) * 100) !== max) fail('totals');
+  const pct = max === 0 ? 0 : Math.floor((sum * 10000 * 2 + max) / (2 * max)); // half-up, in hundredths of a percent
+  if (Math.round(Number(r.score_pct) * 100) !== pct) fail('percentage');
+}
+
+/**
  * Grades a submitted attempt via the Python service. Safe to call repeatedly (idempotent): the write only happens if
  * the attempt is still awaiting grading at the same revision. HTTP call happens OUTSIDE any DB lock.
  */
@@ -77,6 +98,7 @@ export async function gradeAttempt(ctx: Ctx, attemptId: string): Promise<'graded
     questions: questions.map((q) => ({ id: q.id, points: q.points, kind: q.kind as 'single' | 'multi', correct_option_ids: q.options.filter((o) => (o as any).isCorrect).map((o) => o.id) })),
     answers: answers.map((x) => ({ question_id: x.question_id, selected_option_ids: x.selected_option_ids })),
   });
+  assertGradeConsistent(questions, result);
   return withTx(ctx.db, async (tx) => {
     const cur = (await tx.query('SELECT status, grading_revision FROM attempts WHERE id=$1 FOR UPDATE', [attemptId])).rows[0];
     if (!cur || !['submitted', 'regrade_pending'].includes(cur.status) || cur.grading_revision !== at.grading_revision) return 'skipped' as const;

@@ -222,6 +222,16 @@ export function assignmentsRouter(ctx: Ctx) {
       await tx.query('INSERT INTO grade_history(submission_id, revision, assessor_id, points, max_points, reason) VALUES ($1,$2,$3,$4,$5,$6)', [id, revision, req.user!.id, agg.points, agg.max_points, b.reason ?? 'initial grade']);
       await audit(tx, req.user!.id, existing ? 'grade.revise' : 'grade.create', 'submission', id, { courseId: s.course_id, scorePct: agg.score_pct, revision, reason: b.reason }, req.id);
       await activity(tx, s.user_id, s.course_id, 'submission_graded', { submissionId: id });
+      if (existing && !agg.passed) {
+        // Incident 5 prevention: a revision must not silently leave an issued certificate in place.
+        const cert = (await tx.query('SELECT id, serial FROM certificates WHERE user_id=$1 AND course_id=$2 AND revoked_at IS NULL', [s.user_id, s.course_id])).rows[0];
+        if (cert) {
+          await audit(tx, req.user!.id, 'grade.revision_invalidates_certificate', 'certificate', cert.id, { courseId: s.course_id, serial: cert.serial, submissionId: id }, req.id);
+          for (const a of (await tx.query(`SELECT user_id FROM user_roles WHERE role='admin'`)).rows) {
+            await notify(tx, a.user_id, 'certificate.review', 'Certificate needs review', `A grade revision means certificate ${cert.serial} no longer meets requirements.`, `cert-review:${cert.id}:${revision}`);
+          }
+        }
+      }
       await notify(tx, s.user_id, 'submission.graded', `Graded: ${s.assignment_title}`, `Score ${agg.score_pct}% (${agg.passed ? 'passed' : 'not passed'}).`, `sub-graded:${id}:${revision}`);
       return { gradeId, revision, ...agg, scorePct: agg.score_pct };
     });

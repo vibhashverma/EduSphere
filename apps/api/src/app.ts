@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
@@ -37,6 +40,19 @@ export function createApp(ctx: Ctx) {
       `# TYPE edusphere_http_requests_total counter\nedusphere_http_requests_total ${metrics.requests}\n` +
       `# TYPE edusphere_http_5xx_total counter\nedusphere_http_5xx_total ${metrics.errors5xx}\n` +
       Object.entries(metrics.byStatus).map(([s, n]) => `edusphere_http_responses_total{status="${s}"} ${n}`).join('\n') + '\n');
+  });
+
+  // API documentation: Swagger UI (static assets from swagger-ui-dist) + generated OpenAPI document.
+  const specFile = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../docs/api/openapi.json');
+  const swaggerDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../node_modules/swagger-ui-dist');
+  app.get('/openapi.json', (_req, res) => {
+    if (!existsSync(specFile)) return void res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Run "npm run openapi -w apps/api" to generate the spec' } });
+    res.type('application/json').send(readFileSync(specFile, 'utf8'));
+  });
+  app.use('/docs/assets', express.static(swaggerDist, { index: false }));
+  app.get('/docs', (_req, res) => {
+    res.setHeader('content-security-policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self' 'unsafe-inline'");
+    res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>EduSphere API docs</title><link rel="stylesheet" href="/docs/assets/swagger-ui.css"></head><body><div id="ui"></div><script src="/docs/assets/swagger-ui-bundle.js"></script><script>window.ui = SwaggerUIBundle({ url: '/openapi.json', dom_id: '#ui', persistAuthorization: true });</script></body></html>`);
   });
 
   const v1 = express.Router();

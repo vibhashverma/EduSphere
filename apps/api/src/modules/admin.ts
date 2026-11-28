@@ -7,6 +7,7 @@ import { badRequest, conflict, notFound } from '../errors.js';
 import { authenticate, requireRole } from '../http/auth.js';
 import { asyncH, idParam, ok, pageMeta, pageQuery, parse } from '../http/common.js';
 import { assertCourseRole, audit, viewStaffRoles } from '../http/policy.js';
+import { reconcile } from '../ops/reconcile.js';
 import { requeueDead } from './jobs.js';
 
 const ROLES = ['learner', 'instructor', 'author', 'assessor', 'admin'] as const;
@@ -150,6 +151,7 @@ export function adminRouter(ctx: Ctx) {
     await audit(db, req.user!.id, 'job.requeue', 'job', id, {}, req.id);
     ok(res, { requeued: true });
   }));
+  r.get('/admin/integrity', ...admin, asyncH(async (_req, res) => { ok(res, { checkedAt: new Date().toISOString(), findings: await reconcile(db) }); }));
   r.get('/admin/email-outbox', ...admin, asyncH(async (_req, res) => {
     ok(res, (await db.query(`SELECT id, to_email AS "to", subject, created_at AS "createdAt" FROM email_outbox ORDER BY created_at DESC LIMIT 50`)).rows);
   }));
