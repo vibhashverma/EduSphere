@@ -1,0 +1,29 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-8.3.4, pluggy-1.5.0 -- C:\ProgramData\anaconda3\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\hp\Desktop\EduSphere\apps\analytics
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.14.1
+collecting ... collected 9 items
+
+tests/test_service.py::test_health_and_ready_need_no_auth PASSED
+tests/test_service.py::test_endpoints_require_service_token PASSED
+tests/test_service.py::test_mcq_endpoint_success_and_request_id PASSED
+tests/test_service.py::test_mcq_invalid_input_is_safe_422 PASSED
+tests/test_service.py::test_rubric_endpoint PASSED
+tests/test_service.py::test_csv_and_metadata_and_certificate_endpoints PASSED
+tests/test_service.py::test_analytics_course_rules_and_ordering PASSED
+tests/test_service.py::test_analytics_validation PASSED
+tests/test_service.py::test_benchmark_analytics_5000_learners 
+BENCH analytics 5,000 learners (incl. HTTP+validation): 430 ms
+PASSED
+
+============================== warnings summary ===============================
+..\..\..\..\AppData\Roaming\Python\Python313\site-packages\fastapi\testclient.py:1
+  C:\Users\hp\AppData\Roaming\Python\Python313\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 9 passed, 1 warning in 2.55s =========================
+# exit code: 0

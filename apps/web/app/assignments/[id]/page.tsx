@@ -34,7 +34,7 @@ function AssignmentPage() {
   return (
     <>
       <PageHeader title={a.title} subtitle={`Due ${fmtDate(a.dueAt)}${a.allowLate ? ' (late work allowed)' : ''} · pass mark ${a.passingPct}% · ${used}/${a.maxSubmissions} submissions`}
-        actions={<Link href={`/learn/${a.courseId}`} className="text-sm font-medium text-brand-700 underline">Back to course</Link>} />
+        actions={<>{a.dueAt && <a href={`/api/assignments/${a.id}/calendar.ics`} className="text-sm font-medium text-brand-700 underline">Add deadline to calendar (.ics, sandbox)</a>}<Link href={`/learn/${a.courseId}`} className="text-sm font-medium text-brand-700 underline">Back to course</Link></>} />
       <div className="grid gap-6 md:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           <Card><h2 className="mb-2 font-semibold">Instructions</h2><p className="whitespace-pre-wrap text-sm">{a.instructions || 'No instructions.'}</p></Card>

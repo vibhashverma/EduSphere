@@ -1,0 +1,17 @@
+
+Running 11 tests using 1 worker
+
+  ok  1 tests\e2e\journeys.spec.ts:22:3 › authentication & validation › shows visible validation errors and a safe server error (2.7s)
+  ok  2 tests\e2e\journeys.spec.ts:33:3 › authentication & validation › registration creates a learner account and lands on the dashboard (1.4s)
+  ok  3 tests\e2e\journeys.spec.ts:43:3 › authentication & validation › session survives a full reload (refresh-cookie rotation) and sign-out ends it (2.6s)
+  ok  4 tests\e2e\journeys.spec.ts:55:3 › learner journey: catalog -> enroll -> sequential lessons › a new learner enrolls, is locked out of later lessons, and unlocks them in order (3.3s)
+  ok  5 tests\e2e\journeys.spec.ts:95:3 › role-based access › learners are blocked from staff/admin areas in the UI (and by the API) (2.0s)
+  ok  6 tests\e2e\journeys.spec.ts:107:3 › role-based access › instructor builds a course; admin sees the change in the audit log (3.6s)
+  ok  7 tests\e2e\journeys.spec.ts:134:3 › assessments, grading & certificate (seeded learners) › learner sees attempt history with exact scores; completed learner has a verifiable certificate (3.2s)
+  ok  8 tests\e2e\journeys.spec.ts:150:3 › assessments, grading & certificate (seeded learners) › assessor grades a seeded submission through the UI rubric with validation (2.2s)
+  ok  9 tests\e2e\journeys.spec.ts:163:3 › assessments, grading & certificate (seeded learners) › instructor analytics shows transparent at-risk rules (1.7s)
+  ok 10 tests\e2e\journeys.spec.ts:174:3 › accessibility basics › pages have a skip link, landmarks, labelled controls and keyboard-reachable navigation (682ms)
+  ok 11 tests\e2e\journeys.spec.ts:184:3 › accessibility basics › layout is usable on a phone viewport (no horizontal scroll) (569ms)
+
+  11 passed (27.1s)
+# exit code: 0

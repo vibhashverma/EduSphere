@@ -1,0 +1,398 @@
+erDiagram
+  courses ||--o{ activity_events : "course_id"
+  users ||--o{ activity_events : "user_id"
+  assessment_versions ||--o{ assessment_questions : "version_id"
+  assessments ||--o{ assessment_versions : "assessment_id"
+  users ||--o{ assessment_versions : "created_by"
+  courses ||--o{ assessments : "course_id"
+  users ||--o{ assessments : "created_by"
+  topics ||--o{ assessments : "topic_id"
+  courses ||--o{ assignments : "course_id"
+  users ||--o{ assignments : "created_by"
+  rubrics ||--o{ assignments : "rubric_id"
+  topics ||--o{ assignments : "topic_id"
+  attempts ||--o{ attempt_answers : "attempt_id"
+  assessment_questions ||--o{ attempt_answers : "question_id"
+  assessments ||--o{ attempts : "assessment_id"
+  enrollments ||--o{ attempts : "enrollment_id"
+  users ||--o{ attempts : "user_id"
+  assessment_versions ||--o{ attempts : "version_id"
+  users ||--o{ audit_logs : "actor_id"
+  courses ||--o{ certificates : "course_id"
+  enrollments ||--o{ certificates : "enrollment_id"
+  users ||--o{ certificates : "user_id"
+  courses ||--o{ course_staff : "course_id"
+  users ||--o{ course_staff : "user_id"
+  courses ||--o{ course_versions : "course_id"
+  users ||--o{ course_versions : "created_by"
+  users ||--o{ courses : "owner_id"
+  courses ||--o{ enrollments : "course_id"
+  payments ||--o{ enrollments : "payment_id"
+  users ||--o{ enrollments : "user_id"
+  courses ||--o{ files : "course_id"
+  users ||--o{ files : "owner_id"
+  users ||--o{ grade_history : "assessor_id"
+  submissions ||--o{ grade_history : "submission_id"
+  users ||--o{ grades : "assessor_id"
+  submissions ||--o{ grades : "submission_id"
+  lessons ||--o{ lesson_prerequisites : "lesson_id"
+  lessons ||--o{ lesson_prerequisites : "prerequisite_lesson_id"
+  enrollments ||--o{ lesson_progress : "enrollment_id"
+  lessons ||--o{ lesson_progress : "lesson_id"
+  courses ||--o{ lessons : "course_id"
+  files ||--o{ lessons : "file_id"
+  topics ||--o{ lessons : "topic_id"
+  videos ||--o{ lessons : "video_id"
+  users ||--o{ notification_preferences : "user_id"
+  users ||--o{ notifications : "user_id"
+  courses ||--o{ payments : "course_id"
+  users ||--o{ payments : "user_id"
+  assessment_questions ||--o{ question_options : "question_id"
+  users ||--o{ refresh_tokens : "user_id"
+  rubrics ||--o{ rubric_criteria : "rubric_id"
+  rubric_criteria ||--o{ rubric_scores : "criterion_id"
+  grades ||--o{ rubric_scores : "grade_id"
+  courses ||--o{ rubrics : "course_id"
+  users ||--o{ rubrics : "created_by"
+  assignments ||--o{ submissions : "assignment_id"
+  files ||--o{ submissions : "file_id"
+  users ||--o{ submissions : "user_id"
+  courses ||--o{ topics : "course_id"
+  roles ||--o{ user_roles : "role"
+  users ||--o{ user_roles : "user_id"
+  courses ||--o{ videos : "course_id"
+  activity_events {
+    bigint id PK
+    uuid user_id FK
+    uuid course_id FK
+    text type
+    jsonb meta
+    timestamp_with_time_zone created_at
+  }
+  assessment_questions {
+    uuid id PK
+    uuid version_id FK
+    integer position
+    text prompt
+    text kind
+    integer points
+  }
+  assessment_versions {
+    uuid id PK
+    uuid assessment_id FK
+    integer version
+    text status
+    uuid created_by FK
+    timestamp_with_time_zone created_at
+    timestamp_with_time_zone published_at
+  }
+  assessments {
+    uuid id PK
+    uuid course_id FK
+    uuid topic_id FK
+    text title
+    boolean required
+    integer max_attempts
+    numeric passing_pct
+    integer time_limit_min
+    timestamp_with_time_zone due_at
+    integer published_version
+    uuid created_by FK
+    timestamp_with_time_zone created_at
+  }
+  assignments {
+    uuid id PK
+    uuid course_id FK
+    uuid topic_id FK
+    uuid rubric_id FK
+    text title
+    text instructions
+    timestamp_with_time_zone due_at
+    boolean allow_late
+    boolean required
+    integer max_submissions
+    numeric passing_pct
+    uuid created_by FK
+    timestamp_with_time_zone created_at
+  }
+  attempt_answers {
+    uuid attempt_id PK
+    uuid question_id PK
+    ARRAY selected_option_ids
+    numeric points_awarded
+  }
+  attempts {
+    uuid id PK
+    uuid assessment_id FK
+    uuid version_id FK
+    uuid user_id FK
+    uuid enrollment_id FK
+    integer attempt_no
+    text status
+    timestamp_with_time_zone started_at
+    timestamp_with_time_zone expires_at
+    timestamp_with_time_zone submitted_at
+    timestamp_with_time_zone graded_at
+    numeric points
+    numeric max_points
+    numeric score_pct
+    boolean passed
+    integer grading_revision
+  }
+  audit_logs {
+    bigint id PK
+    uuid actor_id FK
+    text action
+    text entity_type
+    text entity_id
+    jsonb details
+    text request_id
+    timestamp_with_time_zone created_at
+  }
+  certificates {
+    uuid id PK
+    uuid user_id FK
+    uuid course_id FK
+    uuid enrollment_id FK
+    text serial
+    text verification_code
+    jsonb data
+    timestamp_with_time_zone issued_at
+    timestamp_with_time_zone revoked_at
+  }
+  course_staff {
+    uuid course_id PK
+    uuid user_id PK
+    text role PK
+  }
+  course_versions {
+    uuid id PK
+    uuid course_id FK
+    integer version
+    jsonb snapshot
+    text note
+    uuid created_by FK
+    timestamp_with_time_zone created_at
+  }
+  courses {
+    uuid id PK
+    text slug
+    text title
+    text description
+    uuid owner_id FK
+    text status
+    boolean sequential
+    integer price_cents
+    text currency
+    integer current_version
+    timestamp_with_time_zone published_at
+    timestamp_with_time_zone created_at
+    timestamp_with_time_zone updated_at
+  }
+  email_outbox {
+    uuid id PK
+    text to_email
+    text subject
+    text body
+    text ics
+    timestamp_with_time_zone created_at
+  }
+  enrollments {
+    uuid id PK
+    uuid user_id FK
+    uuid course_id FK
+    text status
+    uuid payment_id FK
+    timestamp_with_time_zone enrolled_at
+    timestamp_with_time_zone completed_at
+  }
+  files {
+    uuid id PK
+    uuid owner_id FK
+    uuid course_id FK
+    text purpose
+    text storage_key
+    text filename
+    text content_type
+    integer size_bytes
+    text sha256
+    timestamp_with_time_zone created_at
+  }
+  grade_history {
+    bigint id PK
+    uuid submission_id FK
+    integer revision
+    uuid assessor_id FK
+    numeric points
+    numeric max_points
+    text reason
+    timestamp_with_time_zone created_at
+  }
+  grades {
+    uuid id PK
+    uuid submission_id FK
+    uuid assessor_id FK
+    numeric points
+    numeric max_points
+    numeric score_pct
+    boolean passed
+    text feedback
+    integer revision
+    timestamp_with_time_zone graded_at
+  }
+  jobs {
+    uuid id PK
+    text type
+    jsonb payload
+    text status
+    integer attempts
+    integer max_attempts
+    timestamp_with_time_zone run_at
+    timestamp_with_time_zone locked_at
+    text last_error
+    text idempotency_key
+    timestamp_with_time_zone created_at
+    timestamp_with_time_zone updated_at
+  }
+  lesson_prerequisites {
+    uuid lesson_id PK
+    uuid prerequisite_lesson_id PK
+  }
+  lesson_progress {
+    uuid id PK
+    uuid enrollment_id FK
+    uuid lesson_id FK
+    text status
+    integer last_position_sec
+    timestamp_with_time_zone started_at
+    timestamp_with_time_zone completed_at
+  }
+  lessons {
+    uuid id PK
+    uuid topic_id FK
+    uuid course_id FK
+    text title
+    integer position
+    text content_type
+    text body
+    uuid video_id FK
+    uuid file_id FK
+    integer duration_min
+    timestamp_with_time_zone created_at
+    timestamp_with_time_zone updated_at
+  }
+  notification_preferences {
+    uuid user_id PK
+    boolean email_enabled
+  }
+  notifications {
+    uuid id PK
+    uuid user_id FK
+    text type
+    text title
+    text body
+    text dedupe_key
+    timestamp_with_time_zone read_at
+    timestamp_with_time_zone created_at
+  }
+  payments {
+    uuid id PK
+    uuid user_id FK
+    uuid course_id FK
+    text provider
+    text provider_ref
+    integer amount_cents
+    text currency
+    text status
+    timestamp_with_time_zone created_at
+    timestamp_with_time_zone updated_at
+  }
+  question_options {
+    uuid id PK
+    uuid question_id FK
+    integer position
+    text label
+    boolean is_correct
+  }
+  refresh_tokens {
+    uuid id PK
+    uuid user_id FK
+    uuid family_id
+    text token_hash
+    timestamp_with_time_zone expires_at
+    timestamp_with_time_zone revoked_at
+    timestamp_with_time_zone created_at
+  }
+  roles {
+    text name PK
+  }
+  rubric_criteria {
+    uuid id PK
+    uuid rubric_id FK
+    integer position
+    text title
+    numeric max_points
+  }
+  rubric_scores {
+    uuid grade_id PK
+    uuid criterion_id PK
+    numeric points
+    text comment
+  }
+  rubrics {
+    uuid id PK
+    uuid course_id FK
+    text title
+    uuid created_by FK
+    timestamp_with_time_zone created_at
+  }
+  submissions {
+    uuid id PK
+    uuid assignment_id FK
+    uuid user_id FK
+    integer version_no
+    text body
+    uuid file_id FK
+    text content_hash
+    boolean is_late
+    text status
+    timestamp_with_time_zone submitted_at
+  }
+  topics {
+    uuid id PK
+    uuid course_id FK
+    text title
+    integer position
+    timestamp_with_time_zone created_at
+  }
+  user_roles {
+    uuid user_id PK
+    text role PK
+  }
+  users {
+    uuid id PK
+    text email
+    text password_hash
+    text full_name
+    text status
+    timestamp_with_time_zone created_at
+    timestamp_with_time_zone updated_at
+  }
+  videos {
+    uuid id PK
+    uuid course_id FK
+    text provider
+    text provider_asset_id
+    text title
+    integer duration_sec
+    text status
+    timestamp_with_time_zone created_at
+  }
+  webhook_events {
+    text provider PK
+    text event_id PK
+    text event_type
+    jsonb payload
+    timestamp_with_time_zone received_at
+    timestamp_with_time_zone processed_at
+  }

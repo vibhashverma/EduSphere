@@ -51,9 +51,9 @@ Start-Svc 'python' 'python' @('-m', 'uvicorn', 'app.main:app', '--port', '8010')
 Wait-Http 'http://127.0.0.1:8010/health'
 
 $tsx = Join-Path $root 'node_modules\tsx\dist\cli.mjs'
-& node $tsx --env-file=.env apps/api/src/db/migrate.ts
-Start-Svc 'api' 'node' @($tsx, '--env-file=.env', 'apps/api/src/server.ts') $root @{}
-Start-Svc 'worker' 'node' @($tsx, '--env-file=.env', 'apps/api/src/worker.ts') $root @{}
+& node $tsx --env-file-if-exists=.env apps/api/src/db/migrate.ts
+Start-Svc 'api' 'node' @($tsx, '--env-file-if-exists=.env', 'apps/api/src/server.ts') $root @{}
+Start-Svc 'worker' 'node' @($tsx, '--env-file-if-exists=.env', 'apps/api/src/worker.ts') $root @{}
 Wait-Http 'http://127.0.0.1:4010/ready'
 
 $web = Join-Path $root 'apps\web'

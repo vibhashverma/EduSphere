@@ -1,0 +1,8 @@
+# Replace @your-github-username / teams with real owners when the repository is created on GitHub.
+# With branch protection "Require review from Code Owners", these paths cannot merge without that review.
+*                               @your-github-username
+/database/migrations/           @your-github-username   # migration review (append-only, backward compatible)
+/apps/api/src/http/             @your-github-username   # authentication / authorization core
+/apps/api/src/modules/assessments.ts   @your-github-username
+/apps/api/src/modules/certificates.ts  @your-github-username
+/.github/                       @your-github-username   # CI/CD and release controls

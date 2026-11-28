@@ -1,0 +1,78 @@
+name: Build images, deploy staging, controlled production release
+
+on:
+  push:
+    branches: [main]          # -> images + automatic STAGING deploy
+    tags: ["v*.*.*"]          # -> images + PRODUCTION deploy (requires manual approval)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ghcr.io/${{ github.repository }}
+
+jobs:
+  images:
+    name: Build & scan images
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { name: api, file: apps/api/Dockerfile }
+          - { name: web, file: apps/web/Dockerfile }
+          - { name: analytics, file: apps/analytics/Dockerfile }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: "${{ env.REGISTRY }}", username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - id: meta
+        uses: docker/metadata-action@v5
+        with: { images: "${{ env.IMAGE_PREFIX }}-${{ matrix.name }}", tags: "type=sha\ntype=semver,pattern={{version}}\ntype=raw,value=latest,enable={{is_default_branch}}" }
+      - uses: docker/build-push-action@v6
+        with: { context: ., file: "${{ matrix.file }}", push: true, tags: "${{ steps.meta.outputs.tags }}", cache-from: type=gha, cache-to: "type=gha,mode=max" }
+      - name: Vulnerability scan (Trivy) — fails on HIGH/CRITICAL
+        uses: aquasecurity/trivy-action@0.28.0
+        with: { image-ref: "${{ env.IMAGE_PREFIX }}-${{ matrix.name }}:sha-${{ github.sha }}", severity: "HIGH,CRITICAL", exit-code: "1", ignore-unfixed: true }
+
+  deploy-staging:
+    name: Deploy to STAGING
+    needs: images
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: { name: staging, url: "${{ vars.STAGING_URL }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy over SSH (docker compose pull/up)
+        env: { SSH_KEY: "${{ secrets.STAGING_SSH_KEY }}", HOST: "${{ secrets.STAGING_HOST }}" }
+        run: |
+          install -m 600 /dev/null key && printf '%s' "$SSH_KEY" > key
+          scp -i key -o StrictHostKeyChecking=accept-new docker-compose.yml docker-compose.prod.yml docker/Caddyfile "deploy@$HOST:/opt/edusphere/"
+          ssh -i key "deploy@$HOST" "cd /opt/edusphere && docker compose -f docker-compose.yml -f docker-compose.prod.yml pull && docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d"
+      - name: Smoke test
+        run: |
+          curl --fail --retry 10 --retry-delay 5 "${{ vars.STAGING_URL }}/login" > /dev/null
+          curl --fail "${{ vars.STAGING_URL }}/api/courses?pageSize=1" > /dev/null
+
+  deploy-production:
+    name: Deploy to PRODUCTION (manual approval)
+    needs: images
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    # The "production" environment is configured with REQUIRED REVIEWERS: the job pauses until a human approves.
+    environment: { name: production, url: "${{ vars.PRODUCTION_URL }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy over SSH
+        env: { SSH_KEY: "${{ secrets.PRODUCTION_SSH_KEY }}", HOST: "${{ secrets.PRODUCTION_HOST }}" }
+        run: |
+          install -m 600 /dev/null key && printf '%s' "$SSH_KEY" > key
+          scp -i key -o StrictHostKeyChecking=accept-new docker-compose.yml docker-compose.prod.yml docker/Caddyfile "deploy@$HOST:/opt/edusphere/"
+          ssh -i key "deploy@$HOST" "cd /opt/edusphere && docker compose -f docker-compose.yml -f docker-compose.prod.yml pull && docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d"
+      - name: Post-deploy verification
+        run: |
+          curl --fail --retry 10 --retry-delay 5 "${{ vars.PRODUCTION_URL }}/login" > /dev/null
+          echo "Rollback: redeploy the previous tag (images are immutable by sha/semver)."

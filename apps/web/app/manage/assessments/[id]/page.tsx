@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { RequireAuth } from '@/components/Shell';
-import { Alert, Badge, Button, Card, Input, Loading, PageHeader, Select, statusTone } from '@/components/ui';
+import { Alert, Badge, Button, Card, Input, Loading, PageHeader, Select, Textarea, statusTone } from '@/components/ui';
 import { api, errMsg } from '@/lib/api';
 
 interface Q { prompt: string; kind: 'single' | 'multi'; points: number; options: { label: string; isCorrect: boolean }[] }
@@ -21,6 +21,12 @@ function Editor() {
   const done = (text: string) => { setMsg({ kind: 'success', text }); qc.invalidateQueries({ queryKey: ['assessment-edit', id] }); };
   const save = useMutation({ mutationFn: () => api.put(`/assessment-versions/${q.data!.currentVersionId}/questions`, { questions: qs }), onSuccess: () => done('Draft saved'), onError: (e) => setMsg({ kind: 'error', text: errMsg(e) }) });
   const publish = useMutation({ mutationFn: async () => { await api.put(`/assessment-versions/${q.data!.currentVersionId}/questions`, { questions: qs }); return api.post(`/assessment-versions/${q.data!.currentVersionId}/publish`); }, onSuccess: () => { setVersion(null); done('Published. This version is now immutable; learners see it for new attempts.'); }, onError: (e) => setMsg({ kind: 'error', text: errMsg(e) }) });
+  const [csv, setCsv] = useState('');
+  const importCsv = useMutation({
+    mutationFn: () => api.post<{ questions: Q[]; errors: { line: number; error: string }[]; imported: number; rejected: number }>(`/assessments/${id}/import-csv`, { csv }),
+    onSuccess: (r) => { setQs((cur) => [...cur, ...r.questions]); setMsg({ kind: r.rejected ? 'error' : 'success', text: `Imported ${r.imported} question(s) into the draft (not saved yet).${r.rejected ? ` Rejected ${r.rejected}: ${r.errors.map((e) => `line ${e.line}: ${e.error}`).join('; ')}` : ''}` }); setCsv(''); },
+    onError: (e) => setMsg({ kind: 'error', text: errMsg(e) }),
+  });
   const newVer = useMutation({ mutationFn: () => api.post(`/assessments/${id}/versions`), onSuccess: () => { setVersion(null); done('New draft version created from the latest content'); }, onError: (e) => setMsg({ kind: 'error', text: errMsg(e) }) });
 
   if (q.isLoading) return <Loading />;
@@ -53,6 +59,14 @@ function Editor() {
           </Card>
         ))}
       </div>
+      {editable && (
+        <details className="mt-4 rounded-md border border-slate-200 bg-white p-3">
+          <summary className="cursor-pointer text-sm font-semibold">Import questions from CSV (validated by the Python utility)</summary>
+          <p className="mt-2 text-xs text-slate-600">Header: <code>prompt,kind,points,option_1,option_2,…,correct</code> — <code>correct</code> uses 1-based option numbers joined by <code>|</code> (e.g. <code>1|3</code>).</p>
+          <Textarea label="CSV content" value={csv} onChange={(e) => setCsv(e.target.value)} />
+          <Button className="mt-2" variant="secondary" disabled={!csv.trim()} loading={importCsv.isPending} onClick={() => importCsv.mutate()}>Preview &amp; add to draft</Button>
+        </details>
+      )}
       {editable && <div className="mt-4 flex flex-wrap gap-3"><Button variant="secondary" onClick={() => setQs([...qs, blank()])}>Add question</Button><Button variant="secondary" loading={save.isPending} onClick={() => save.mutate()}>Save draft</Button><Button loading={publish.isPending} onClick={() => confirm('Publish this version? It becomes immutable.') && publish.mutate()}>Publish version</Button></div>}
     </>
   );

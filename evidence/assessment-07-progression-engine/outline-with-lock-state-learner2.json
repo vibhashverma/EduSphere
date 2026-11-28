@@ -1,0 +1,85 @@
+{
+  "request": "GET /v1/courses/217a1760-f54f-41a1-ba79-a40584d17735/learn",
+  "status": 200,
+  "requestId": "b1e6a8a0-3187-4ad7-b50d-db5c5f06c4a7",
+  "body": {
+    "data": {
+      "course": {
+        "id": "217a1760-f54f-41a1-ba79-a40584d17735",
+        "title": "Introduction to Web Development",
+        "sequential": true
+      },
+      "topics": [
+        {
+          "id": "2b920059-0dd3-4518-b208-931717fda041",
+          "title": "Foundations",
+          "position": 0,
+          "lessons": [
+            {
+              "id": "ef9fc34a-e8b3-4811-92f0-7e5a7d07ee13",
+              "title": "How the Web Works",
+              "position": 0,
+              "contentType": "video",
+              "durationMin": 8,
+              "state": "completed",
+              "reasons": []
+            },
+            {
+              "id": "2874e0c5-2c01-4185-b413-da38935bda08",
+              "title": "HTML Structure",
+              "position": 1,
+              "contentType": "text",
+              "durationMin": 8,
+              "state": "completed",
+              "reasons": []
+            },
+            {
+              "id": "62af5d4a-9004-4381-8ac9-a1fdd054cd90",
+              "title": "Styling with CSS",
+              "position": 2,
+              "contentType": "text",
+              "durationMin": 8,
+              "state": "unlocked",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "id": "bb42bd41-6d17-43e2-a4c7-10a9f8318660",
+          "title": "Applying What You Learned",
+          "position": 1,
+          "lessons": [
+            {
+              "id": "7877b5b7-5a13-46c5-a250-aaf02273ef04",
+              "title": "JavaScript Basics",
+              "position": 0,
+              "contentType": "text",
+              "durationMin": 8,
+              "state": "locked",
+              "reasons": [
+                "PREVIOUS_LESSON_INCOMPLETE",
+                "PREVIOUS_TOPIC_ASSESSMENT_NOT_PASSED"
+              ]
+            },
+            {
+              "id": "cf13cd7b-e666-4e23-8c1a-9afcf0ec3410",
+              "title": "Putting It Together",
+              "position": 1,
+              "contentType": "text",
+              "durationMin": 8,
+              "state": "locked",
+              "reasons": [
+                "PREVIOUS_LESSON_INCOMPLETE",
+                "PREVIOUS_TOPIC_ASSESSMENT_NOT_PASSED"
+              ]
+            }
+          ]
+        }
+      ],
+      "totalLessons": 5,
+      "completedLessons": 2,
+      "progressPct": 40,
+      "nextLessonId": "62af5d4a-9004-4381-8ac9-a1fdd054cd90"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "request": "GET /v1/admin/integrity",
+  "status": 200,
+  "requestId": "41809912-7b4f-4719-938b-90593796ab2c",
+  "body": {
+    "data": {
+      "checkedAt": "2026-11-28T05:45:45.999Z",
+      "findings": []
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "request": "POST /v1/submissions/69181063-5c7e-4eff-b472-425ee283f36e/grade",
+  "status": 403,
+  "requestId": "e52f2625-f7db-4482-abbb-836759dc5cfa",
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "message": "Only assessors/instructors of this course can grade",
+      "requestId": "e52f2625-f7db-4482-abbb-836759dc5cfa"
+    }
+  }
+}

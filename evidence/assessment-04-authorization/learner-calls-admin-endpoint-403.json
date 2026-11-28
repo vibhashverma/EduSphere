@@ -1,0 +1,12 @@
+{
+  "request": "GET /v1/admin/users",
+  "status": 403,
+  "requestId": "6d862a76-42e8-49d7-b6d3-9966273b08dd",
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "message": "You do not have permission to perform this action",
+      "requestId": "6d862a76-42e8-49d7-b6d3-9966273b08dd"
+    }
+  }
+}

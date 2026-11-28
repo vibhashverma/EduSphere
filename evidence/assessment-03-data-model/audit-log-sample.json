@@ -1,0 +1,214 @@
+{
+  "request": "GET /v1/admin/audit-logs?pageSize=15",
+  "status": 200,
+  "requestId": "99943945-f6a4-4404-867c-fddb729a3d3c",
+  "body": {
+    "data": [
+      {
+        "id": 165,
+        "action": "assessment.import_csv_preview",
+        "entityType": "assessment",
+        "entityId": "e0626125-f765-4502-b9a8-d5ada2a1c80e",
+        "details": {
+          "courseId": "217a1760-f54f-41a1-ba79-a40584d17735",
+          "imported": 1,
+          "rejected": 1
+        },
+        "requestId": "830e8928-3c3e-4de3-93ce-b13b72abfdea",
+        "createdAt": "2026-11-28T05:40:06.419Z",
+        "actor": "Ines Instructor"
+      },
+      {
+        "id": 164,
+        "action": "assessment.new_version",
+        "entityType": "assessment",
+        "entityId": "e0626125-f765-4502-b9a8-d5ada2a1c80e",
+        "details": {
+          "version": 2,
+          "courseId": "217a1760-f54f-41a1-ba79-a40584d17735"
+        },
+        "requestId": "599b89a7-5472-488f-9dbd-d144062df0ae",
+        "createdAt": "2026-11-28T05:39:55.551Z",
+        "actor": "Ines Instructor"
+      },
+      {
+        "id": 163,
+        "action": "certificate.issue",
+        "entityType": "certificate",
+        "entityId": "6c875198-3a12-4aca-a070-b249fe5f9be3",
+        "details": {
+          "serial": "EDU-2026-EED8FA05",
+          "courseId": "217a1760-f54f-41a1-ba79-a40584d17735"
+        },
+        "requestId": "31d8c921-877e-427d-9e63-50088da3ce3d",
+        "createdAt": "2026-11-28T05:38:57.054Z",
+        "actor": "Demo Viewer"
+      },
+      {
+        "id": 162,
+        "action": "grade.create",
+        "entityType": "submission",
+        "entityId": "6c226a83-a699-487a-a7cd-a0951ef51c5c",
+        "details": {
+          "courseId": "217a1760-f54f-41a1-ba79-a40584d17735",
+          "revision": 1,
+          "scorePct": "87.50"
+        },
+        "requestId": "70e21f3c-da6c-4d23-80f0-96edfa2cb0a4",
+        "createdAt": "2026-11-28T05:38:19.184Z",
+        "actor": "Asha Assessor"
+      },
+      {
+        "id": 161,
+        "action": "submission.create",
+        "entityType": "submission",
+        "entityId": "6c226a83-a699-487a-a7cd-a0951ef51c5c",
+        "details": {
+          "late": false,
+          "courseId": "217a1760-f54f-41a1-ba79-a40584d17735",
+          "assignmentId": "dd6dfbbc-42cc-460d-97eb-785be56e146d"
+        },
+        "requestId": "f1a4311a-50a5-43f3-90de-14193fb47a58",
+        "createdAt": "2026-11-28T05:37:50.076Z",
+        "actor": "Demo Viewer"
+      },
+      {
+        "id": 160,
+        "action": "lesson.complete",
+        "entityType": "lesson",
+        "entityId": "cf13cd7b-e666-4e23-8c1a-9afcf0ec3410",
+        "details": {
+          "courseId": "217a1760-f54f-41a1-ba79-a40584d17735"
+        },
+        "requestId": "99f2f23d-073e-405a-b78b-8dbdcb7312d9",
+        "createdAt": "2026-11-28T05:37:18.040Z",
+        "actor": "Demo Viewer"
+      },
+      {
+        "id": 159,
+        "action": "lesson.complete",
+        "entityType": "lesson",
+        "entityId": "7877b5b7-5a13-46c5-a250-aaf02273ef04",
+        "details": {
+          "courseId": "217a1760-f54f-41a1-ba79-a40584d17735"
+        },
+        "requestId": "1d3d9c79-fc85-4bf4-9d06-ab97bf7d6714",
+        "createdAt": "2026-11-28T05:37:17.471Z",
+        "actor": "Demo Viewer"
+      },
+      {
+        "id": 158,
+        "action": "attempt.graded",
+        "entityType": "attempt",
+        "entityId": "47a6d82c-5920-4b4e-9519-922429cca8b4",
+        "details": {
+          "passed": false,
+          "courseId": "217a1760-f54f-41a1-ba79-a40584d17735",
+          "revision": 1,
+          "scorePct": "0.00"
+        },
+        "requestId": null,
+        "createdAt": "2026-11-28T05:37:02.566Z",
+        "actor": null
+      },
+      {
+        "id": 157,
+        "action": "attempt.submit",
+        "entityType": "attempt",
+        "entityId": "47a6d82c-5920-4b4e-9519-922429cca8b4",
+        "details": {
+          "answered": 0
+        },
+        "requestId": "006b14ff-36f3-4dfc-ae9f-fa6c875ed785",
+        "createdAt": "2026-11-28T05:37:02.538Z",
+        "actor": "Demo Viewer"
+      },
+      {
+        "id": 156,
+        "action": "attempt.start",
+        "entityType": "attempt",
+        "entityId": "47a6d82c-5920-4b4e-9519-922429cca8b4",
+        "details": {
+          "courseId": "217a1760-f54f-41a1-ba79-a40584d17735",
+          "attemptNo": 3
+        },
+        "requestId": "1955d655-4be3-4966-8e09-23c1dd529df8",
+        "createdAt": "2026-11-28T05:37:02.517Z",
+        "actor": "Demo Viewer"
+      },
+      {
+        "id": 155,
+        "action": "attempt.graded",
+        "entityType": "attempt",
+        "entityId": "307d135d-a3a3-4cee-a374-82ed34f90add",
+        "details": {
+          "passed": true,
+          "courseId": "217a1760-f54f-41a1-ba79-a40584d17735",
+          "revision": 1,
+          "scorePct": "100.00"
+        },
+        "requestId": null,
+        "createdAt": "2026-11-28T05:36:55.380Z",
+        "actor": null
+      },
+      {
+        "id": 154,
+        "action": "attempt.submit",
+        "entityType": "attempt",
+        "entityId": "307d135d-a3a3-4cee-a374-82ed34f90add",
+        "details": {
+          "answered": 3
+        },
+        "requestId": "4d46fcc1-fcb6-4a78-afa4-0253e2893844",
+        "createdAt": "2026-11-28T05:36:55.355Z",
+        "actor": "Demo Viewer"
+      },
+      {
+        "id": 153,
+        "action": "attempt.start",
+        "entityType": "attempt",
+        "entityId": "307d135d-a3a3-4cee-a374-82ed34f90add",
+        "details": {
+          "courseId": "217a1760-f54f-41a1-ba79-a40584d17735",
+          "attemptNo": 2
+        },
+        "requestId": "4d27b62a-adc0-4f25-82fe-4752312567d4",
+        "createdAt": "2026-11-28T05:36:48.063Z",
+        "actor": "Demo Viewer"
+      },
+      {
+        "id": 152,
+        "action": "attempt.graded",
+        "entityType": "attempt",
+        "entityId": "9fd39602-704c-43aa-b9ef-8219e5f8faa7",
+        "details": {
+          "passed": false,
+          "courseId": "217a1760-f54f-41a1-ba79-a40584d17735",
+          "revision": 1,
+          "scorePct": "0.00"
+        },
+        "requestId": null,
+        "createdAt": "2026-11-28T05:36:38.269Z",
+        "actor": null
+      },
+      {
+        "id": 151,
+        "action": "attempt.submit",
+        "entityType": "attempt",
+        "entityId": "9fd39602-704c-43aa-b9ef-8219e5f8faa7",
+        "details": {
+          "answered": 3
+        },
+        "requestId": "db3ea211-2027-4b76-99d9-d9a103579ad8",
+        "createdAt": "2026-11-28T05:36:38.132Z",
+        "actor": "Demo Viewer"
+      }
+    ],
+    "meta": {
+      "page": 1,
+      "pageSize": 15,
+      "total": 165,
+      "totalPages": 11
+    }
+  }
+}

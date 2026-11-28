@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "prompt": "What does HTTP 404 mean?",
+      "kind": "single",
+      "points": 1,
+      "options": [
+        {
+          "label": "Server error",
+          "isCorrect": false
+        },
+        {
+          "label": "Not found",
+          "isCorrect": true
+        },
+        {
+          "label": "Forbidden",
+          "isCorrect": false
+        },
+        {
+          "label": "Redirect",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "prompt": "Select all prime numbers",
+      "kind": "multi",
+      "points": 2,
+      "options": [
+        {
+          "label": "2",
+          "isCorrect": true
+        },
+        {
+          "label": "4",
+          "isCorrect": false
+        },
+        {
+          "label": "5",
+          "isCorrect": true
+        },
+        {
+          "label": "9",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "prompt": "Which keyword declares a constant in JS?",
+      "kind": "single",
+      "points": 1,
+      "options": [
+        {
+          "label": "var",
+          "isCorrect": false
+        },
+        {
+          "label": "let",
+          "isCorrect": false
+        },
+        {
+          "label": "const",
+          "isCorrect": true
+        },
+        {
+          "label": "def",
+          "isCorrect": false
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "imported": 3,
+  "rejected": 0
+}

@@ -151,14 +151,13 @@ test.describe('assessments, grading & certificate (seeded learners)', () => {
     await login(page, 'assessor@edusphere.test');
     await page.getByRole('link', { name: 'Grading', exact: true }).click();
     const row = page.getByRole('row').filter({ hasText: 'Reflection Essay' }).first();
-    if (await row.count()) {
-      await row.getByRole('link', { name: 'Grade' }).click();
-      await page.getByRole('button', { name: 'Save grade' }).click();
-      await expect(page.getByText('Enter a score').first()).toBeVisible();
-      await page.getByLabel(/Score \/ 10/).nth(0).fill('11');
-      await page.getByRole('button', { name: 'Save grade' }).click();
-      await expect(page.getByText('Must be between 0 and 10')).toBeVisible();
-    }
+    await expect(row).toBeVisible(); // seeded submission by learner1 must be waiting (strict: no vacuous pass)
+    await row.getByRole('link', { name: 'Grade' }).click();
+    await page.getByRole('button', { name: 'Save grade' }).click();
+    await expect(page.getByText('Enter a score').first()).toBeVisible();
+    await page.getByLabel(/Score \/ 10/).nth(0).fill('11');
+    await page.getByRole('button', { name: 'Save grade' }).click();
+    await expect(page.getByText('Must be between 0 and 10')).toBeVisible();
   });
 
   test('instructor analytics shows transparent at-risk rules', async ({ page }) => {

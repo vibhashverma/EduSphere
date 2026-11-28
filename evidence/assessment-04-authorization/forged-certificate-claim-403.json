@@ -1,0 +1,33 @@
+{
+  "request": "POST /v1/courses/217a1760-f54f-41a1-ba79-a40584d17735/certificate",
+  "status": 403,
+  "requestId": "879d8e02-f767-4f83-bc79-f5b9078b9252",
+  "body": {
+    "error": {
+      "code": "CERTIFICATE_NOT_ELIGIBLE",
+      "message": "Course requirements are not yet met",
+      "details": {
+        "eligible": false,
+        "lessons": {
+          "done": 4,
+          "total": 5
+        },
+        "assessments": [
+          {
+            "id": "e0626125-f765-4502-b9a8-d5ada2a1c80e",
+            "title": "Foundations Quiz",
+            "passed": true
+          }
+        ],
+        "assignments": [
+          {
+            "id": "dd6dfbbc-42cc-460d-97eb-785be56e146d",
+            "title": "Reflection Essay",
+            "passed": false
+          }
+        ]
+      },
+      "requestId": "879d8e02-f767-4f83-bc79-f5b9078b9252"
+    }
+  }
+}

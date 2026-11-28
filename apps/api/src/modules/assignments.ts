@@ -104,6 +104,23 @@ export function assignmentsRouter(ctx: Ctx) {
       maxSubmissions: a.max_submissions, passingPct: a.passing_pct, criteria, mySubmissions: mine });
   }));
 
+  // Calendar sandbox: RFC 5545 file for the deadline. Nothing is pushed to any external calendar service.
+  r.get('/assignments/:id/calendar.ics', auth, asyncH(async (req, res) => {
+    const id = idParam(req); const a = await assignmentRow(id);
+    const staff = await hasCourseRole(db, req.user!, a.course_id, ...viewStaffRoles);
+    if (!staff) await activeEnrollment(db, req.user!.id, a.course_id);
+    if (!a.due_at) throw notFound('Deadline');
+    const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const due = new Date(a.due_at);
+    const esc = (t: string) => t.replace(/[\\;,]/g, (m) => `\\${m}`).replace(/\r?\n/g, '\\n'); // RFC 5545 text escaping
+    const CRLF = '\r\n';
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EduSphere//Sandbox Calendar//EN', 'BEGIN:VEVENT', `UID:assignment-${a.id}@edusphere.local`, `DTSTAMP:${fmt(new Date())}`,
+      `DTSTART:${fmt(due)}`, `DTEND:${fmt(new Date(due.getTime() + 3600_000))}`, `SUMMARY:${esc('Due: ' + a.title)}`, `DESCRIPTION:${esc('EduSphere assignment deadline (sandbox calendar file)')}`, 'END:VEVENT', 'END:VCALENDAR'].join(CRLF) + CRLF;
+    res.setHeader('content-type', 'text/calendar; charset=utf-8');
+    res.setHeader('content-disposition', 'attachment; filename="deadline.ics"');
+    res.send(ics);
+  }));
+
   // Submission: server enforces deadline, limits, dedupe. Duplicate content is a no-op that returns the existing version.
   r.post('/assignments/:id/submissions', auth, asyncH(async (req, res) => {
     const id = idParam(req); const a = await assignmentRow(id);

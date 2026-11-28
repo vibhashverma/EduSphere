@@ -1,0 +1,19 @@
+{
+  "request": "GET /v1/assessments/e0626125-f765-4502-b9a8-d5ada2a1c80e/attempts",
+  "status": 200,
+  "requestId": "1a59717a-d538-4ff4-ab7b-cf437045e80e",
+  "body": {
+    "data": [
+      {
+        "id": "60cbf441-91b0-4db8-9214-3cd0592dea67",
+        "attemptNo": 1,
+        "status": "graded",
+        "submittedAt": "2026-11-28T04:33:00.547Z",
+        "scorePct": "100.00",
+        "passed": true,
+        "learnerName": "Lia Learner",
+        "userId": "01e02d89-d2e0-4821-9beb-7b37f22f77b4"
+      }
+    ]
+  }
+}

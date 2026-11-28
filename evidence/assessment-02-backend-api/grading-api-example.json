@@ -1,0 +1,92 @@
+{
+  "learnerView": {
+    "request": "GET /v1/me/submissions",
+    "status": 200,
+    "requestId": "b0abb2ae-a47a-43da-a495-a4eddceb17e9",
+    "body": {
+      "data": [
+        {
+          "id": "69181063-5c7e-4eff-b472-425ee283f36e",
+          "versionNo": 1,
+          "status": "graded",
+          "submittedAt": "2026-11-28T04:33:00.638Z",
+          "assignmentTitle": "Reflection Essay",
+          "courseTitle": "Introduction to Web Development",
+          "scorePct": "87.50",
+          "passed": true,
+          "feedback": "Clear and accurate. Nicely done."
+        }
+      ]
+    }
+  },
+  "assessorView": {
+    "request": "GET /v1/submissions/69181063-5c7e-4eff-b472-425ee283f36e",
+    "status": 200,
+    "requestId": "cde43b27-07d3-4dc9-bc4c-99e9342a3074",
+    "body": {
+      "data": {
+        "id": "69181063-5c7e-4eff-b472-425ee283f36e",
+        "assignmentId": "dd6dfbbc-42cc-460d-97eb-785be56e146d",
+        "assignmentTitle": "Reflection Essay",
+        "learnerName": "Lia Learner",
+        "versionNo": 1,
+        "body": "A browser sends an HTTP request, receives HTML, then parses it and paints the page.",
+        "fileUrl": null,
+        "isLate": false,
+        "status": "graded",
+        "submittedAt": "2026-11-28T04:33:00.638Z",
+        "criteria": [
+          {
+            "id": "63b3214d-cec3-49a3-bf8d-ee67333c095d",
+            "title": "Accuracy",
+            "maxPoints": "10.00"
+          },
+          {
+            "id": "78890906-8d2d-418a-9be5-d7fb5ed6a747",
+            "title": "Clarity",
+            "maxPoints": "10.00"
+          }
+        ],
+        "grade": {
+          "id": "efc35feb-fb62-4581-877d-1599d5348f4e",
+          "points": "17.50",
+          "maxPoints": "20.00",
+          "scorePct": "87.50",
+          "passed": true,
+          "feedback": "Clear and accurate. Nicely done.",
+          "revision": 1,
+          "gradedAt": "2026-11-28T04:33:00.679Z"
+        },
+        "scores": [
+          {
+            "criterionId": "63b3214d-cec3-49a3-bf8d-ee67333c095d",
+            "points": "9.00",
+            "comment": ""
+          },
+          {
+            "criterionId": "78890906-8d2d-418a-9be5-d7fb5ed6a747",
+            "points": "8.50",
+            "comment": ""
+          }
+        ]
+      }
+    }
+  },
+  "revisionHistory": {
+    "request": "GET /v1/submissions/69181063-5c7e-4eff-b472-425ee283f36e/history",
+    "status": 200,
+    "requestId": "7f86d643-e591-4c1c-8b7a-b3e2593f593a",
+    "body": {
+      "data": [
+        {
+          "revision": 1,
+          "points": "17.50",
+          "maxPoints": "20.00",
+          "reason": "initial grade",
+          "createdAt": "2026-11-28T04:33:00.679Z",
+          "assessor": "Asha Assessor"
+        }
+      ]
+    }
+  }
+}

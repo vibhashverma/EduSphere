@@ -1,0 +1,28 @@
+# web-unit — started 2026-11-28T05:49:13Z
+# command: npx vitest run --root apps/web --reporter=verbose
+
+ RUN  v5.1.2 C:/Users/hp/Desktop/EduSphere/apps/web
+
+ ✓ tests/unit/api-client.test.ts > api client > sends the bearer token and unwraps { data } 17ms
+ ✓ tests/unit/api-client.test.ts > api client > turns API errors into ApiError with code, message and request id (no stack/internal data) 7ms
+ ✓ tests/unit/api-client.test.ts > api client > shows a generic message for unknown failures 1ms
+ ✓ tests/unit/api-client.test.ts > api client > on 401 refreshes the session once and retries the request with the new token 4ms
+ ✓ tests/unit/api-client.test.ts > api client > does not loop forever when refresh fails 5ms
+ ✓ tests/unit/api-client.test.ts > api client > role helper 1ms
+ ✓ tests/unit/ui.test.tsx > form validation schemas > login requires email format and password 16ms
+ ✓ tests/unit/ui.test.tsx > form validation schemas > register enforces name and 8+ char password 6ms
+ ✓ tests/unit/ui.test.tsx > form validation schemas > course price cannot be negative; submission needs content 5ms
+ ✓ tests/unit/ui.test.tsx > form validation schemas > formats money 2ms
+ ✓ tests/unit/ui.test.tsx > accessible components > Input links label, error text and aria-invalid 213ms
+ ✓ tests/unit/ui.test.tsx > accessible components > Alert uses role=alert for errors and role=status otherwise 19ms
+ ✓ tests/unit/ui.test.tsx > accessible components > ProgressBar exposes value to assistive tech 28ms
+ ✓ tests/unit/ui.test.tsx > accessible components > Pagination disables boundaries and reports changes; hidden for a single page 215ms
+ ✓ tests/unit/ui.test.tsx > accessible components > Tabs support arrow-key navigation and manage tabindex/aria-selected 60ms
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  11:19:22
+   Duration  8.65s (environment 69%, setup 19%, import 7%, tests 4%, transform 1%, worker 1%)
+
+# exit code: 0
+# finished 2026-11-28T05:49:31Z

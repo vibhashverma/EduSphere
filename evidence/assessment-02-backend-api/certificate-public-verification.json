@@ -1,0 +1,15 @@
+{
+  "request": "GET /v1/certificates/verify/49DC2E50FCD910484CD9",
+  "status": 200,
+  "requestId": "0f069e07-ff76-45be-bf46-92c0b9b51119",
+  "body": {
+    "data": {
+      "valid": true,
+      "serial": "EDU-2026-14E1D0B0",
+      "issuedAt": "2026-11-28T04:33:00.733Z",
+      "revokedAt": null,
+      "recipient": "Lia Learner",
+      "courseTitle": "Introduction to Web Development"
+    }
+  }
+}

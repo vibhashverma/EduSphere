@@ -1,0 +1,4 @@
+# typecheck-api — started 2026-11-28T05:49:31Z
+# command: npx tsc --noEmit -p apps/api
+# exit code: 0
+# finished 2026-11-28T05:49:39Z

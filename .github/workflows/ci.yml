@@ -1,0 +1,155 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  PYTHON_VERSION: "3.12"
+  PG_USER: edusphere
+  PG_PASSWORD: ci-only-password            # throwaway CI database; not a real secret
+  VITE_CONFIG_NATIVE_IGNORE_WARNING: "true"
+
+jobs:
+  python:
+    name: Python (grading + FastAPI)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: apps/analytics/requirements.txt }
+      - run: pip install -r apps/analytics/requirements.txt
+      - name: Grading utilities (unit + benchmark)
+        run: python -m pytest apps/grading -v -s
+      - name: FastAPI service (HTTPX)
+        working-directory: apps/analytics
+        run: python -m pytest -v -s
+
+  api:
+    name: API (typecheck, migrations, unit/API/integration/security/regression)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: "${{ env.PG_USER }}", POSTGRES_PASSWORD: "${{ env.PG_PASSWORD }}", POSTGRES_DB: edusphere_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U edusphere" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://edusphere:ci-only-password@localhost:5432/edusphere_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - run: pip install -r apps/analytics/requirements.txt   # the API tests start the REAL FastAPI service
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck -w apps/api
+      - name: Test (assessment regression, authorization, capstone, incidents, API docs sync)
+        run: npm test -w apps/api -- --reporter=verbose
+      - name: Upload test log
+        if: always()
+        run: echo "see job log for the full verbose report"
+
+  web:
+    name: Web (typecheck, unit, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - run: npm run typecheck -w apps/web
+      - run: npm test -w apps/web
+      - run: npm run build -w apps/web
+
+  e2e:
+    name: E2E (Playwright against the full stack)
+    runs-on: ubuntu-latest
+    needs: [api, web, python]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: "${{ env.PG_USER }}", POSTGRES_PASSWORD: "${{ env.PG_PASSWORD }}", POSTGRES_DB: edusphere }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U edusphere" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgres://edusphere:ci-only-password@localhost:5432/edusphere
+      JWT_ACCESS_SECRET: ci-only-access-secret-0123456789abcdef
+      PYTHON_SERVICE_URL: http://127.0.0.1:8010
+      PYTHON_SERVICE_TOKEN: ci-only-service-token
+      PORT: "4010"
+      API_URL: http://127.0.0.1:4010
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - run: pip install -r apps/analytics/requirements.txt && npm ci
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Start services
+        run: |
+          (cd apps/analytics && PYTHONPATH=.:../grading/src nohup python -m uvicorn app.main:app --port 8010 > ../../python.log 2>&1 &)
+          npm run db:migrate
+          (nohup npm run start -w apps/api > api.log 2>&1 &)
+          (nohup npm run worker -w apps/api > worker.log 2>&1 &)
+          npx wait-on http://127.0.0.1:8010/health http://127.0.0.1:4010/ready
+          npm run seed -w apps/api
+          npm run build -w apps/web && (nohup npm run start -w apps/web > web.log 2>&1 &)
+          npx wait-on http://127.0.0.1:3000/login
+      - run: npx playwright test
+        working-directory: apps/web
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: e2e-diagnostics, path: "apps/web/test-results\n*.log" }
+
+  security:
+    name: Security (dependency audit, secret scan, SAST)
+    runs-on: ubuntu-latest
+    permissions: { contents: read, security-events: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - name: npm audit (fails on high/critical in production dependencies)
+        run: npm audit --omit=dev --audit-level=high
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - name: pip-audit
+        run: pip install pip-audit && pip-audit -r apps/analytics/requirements.txt
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: CodeQL init
+        uses: github/codeql-action/init@v3
+        with: { languages: javascript-typescript, python }
+      - uses: github/codeql-action/analyze@v3
+
+  migrations:
+    name: Migration review gate
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Applied migrations must not be edited (append-only)
+        run: |
+          changed=$(git diff --name-status origin/${{ github.base_ref }}...HEAD -- database/migrations | awk '$1 != "A" {print $2}')
+          if [ -n "$changed" ]; then echo "::error::Existing migration files were modified or deleted: $changed (add a NEW migration instead)"; exit 1; fi
+          echo "migrations are append-only: ok"

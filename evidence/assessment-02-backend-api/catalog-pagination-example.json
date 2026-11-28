@@ -1,0 +1,26 @@
+{
+  "request": "GET /v1/courses?pageSize=5&q=Web",
+  "status": 200,
+  "requestId": "818ec456-427e-43c1-8548-33c0788c58f3",
+  "body": {
+    "data": [
+      {
+        "id": "217a1760-f54f-41a1-ba79-a40584d17735",
+        "slug": "introduction-to-web-development-57871f",
+        "title": "Introduction to Web Development",
+        "description": "HTML, CSS and JavaScript fundamentals with a graded quiz and a capstone essay.",
+        "priceCents": 0,
+        "currency": "USD",
+        "ownerName": "Ines Instructor",
+        "lessonCount": 5,
+        "enrolledCount": 11
+      }
+    ],
+    "meta": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 1,
+      "totalPages": 1
+    }
+  }
+}

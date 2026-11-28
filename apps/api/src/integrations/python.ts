@@ -1,4 +1,4 @@
-import { unavailable } from '../errors.js';
+import { AppError, unavailable } from '../errors.js';
 import { logger } from '../logger.js';
 
 export interface McqQuestion { id: string; points: number; kind: 'single' | 'multi'; correct_option_ids: string[] }
@@ -34,10 +34,14 @@ export function httpGradingClient(baseUrl: string, token: string, timeoutMs: num
           signal: AbortSignal.timeout(timeoutMs),
         });
         if (res.status >= 500) { lastErr = new Error(`python ${res.status}`); continue; }
-        if (!res.ok) throw unavailable(`Processing service rejected the request (${res.status})`);
+        if (!res.ok) {
+          // 4xx = the input was rejected by the processing service's validation; surface its safe message as a 400
+          const detail = await res.json().catch(() => null) as { error?: { message?: string } } | null;
+          throw new AppError(400, 'VALIDATION_ERROR', detail?.error?.message ?? 'Input rejected by the processing service');
+        }
         return (await res.json()) as T;
       } catch (e) {
-        if ((e as { status?: number }).status === 503) throw e;
+        if (e instanceof AppError) throw e;
         lastErr = e;
       }
     }

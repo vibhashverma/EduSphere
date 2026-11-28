@@ -1,0 +1,35 @@
+# Production-like override: puts Caddy (automatic HTTPS + reverse proxy) in front and un-publishes app ports.
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# (docker-compose.override.yml, which publishes dev ports, is NOT loaded when -f files are given explicitly.)
+# Requires DOMAIN (DNS A/AAAA record pointing at the VM) and ACME_EMAIL. NOT executed in the dev environment.
+services:
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ports: ["80:80", "443:443"]
+    depends_on: [web, api]
+    networks: [internal]
+    restart: unless-stopped
+  api:
+    environment:
+      NODE_ENV: production
+      CORS_ORIGIN: https://${DOMAIN}
+      PUBLIC_API_URL: https://${DOMAIN}
+  backup:                          # nightly logical backup (pg_dump) kept on a named volume; copy off-host for real DR
+    image: postgres:16-alpine
+    environment: { PGPASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}" }
+    entrypoint: ["/bin/sh", "-c", "while true; do pg_dump -h postgres -U edusphere -Fc edusphere > /backups/edusphere-$$(date +%F).dump; find /backups -name '*.dump' -mtime +14 -delete; sleep 86400; done"]
+    volumes: [backups:/backups]
+    depends_on: { postgres: { condition: service_healthy } }
+    networks: [internal]
+    restart: unless-stopped
+volumes:
+  caddy_data: {}
+  caddy_config: {}
+  backups: {}

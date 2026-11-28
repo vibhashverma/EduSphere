@@ -1,0 +1,4 @@
+# typecheck-web — started 2026-11-28T05:49:39Z
+# command: npx tsc --noEmit -p apps/web
+# exit code: 0
+# finished 2026-11-28T05:49:45Z

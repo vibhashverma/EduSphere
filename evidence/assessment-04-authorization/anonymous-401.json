@@ -1,0 +1,12 @@
+{
+  "request": "GET /v1/me/enrollments",
+  "status": 401,
+  "requestId": "28fc09ca-da6e-49d9-a4e6-d676c8fe37a0",
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "message": "Authentication required",
+      "requestId": "28fc09ca-da6e-49d9-a4e6-d676c8fe37a0"
+    }
+  }
+}

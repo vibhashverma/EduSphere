@@ -1,0 +1,78 @@
+# EduSphere — reproducible local stack.  NOTE: authored and statically validated, but NOT executed on the
+# development machine (Docker is not installed there). See docs/development/docker.md and PROJECT_STATUS.md.
+#   cp .env.example .env   (set real local values)   then   docker compose up --build
+name: edusphere
+
+x-api-env: &api-env
+  NODE_ENV: ${NODE_ENV:-production}
+  DATABASE_URL: postgres://edusphere:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/edusphere
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET (>=32 chars)}
+  CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+  PYTHON_SERVICE_URL: http://analytics:8010
+  PYTHON_SERVICE_TOKEN: ${PYTHON_SERVICE_TOKEN:?set PYTHON_SERVICE_TOKEN}
+  STORAGE_DIR: /app/storage
+  STORAGE_SIGNING_SECRET: ${STORAGE_SIGNING_SECRET:?set STORAGE_SIGNING_SECRET}
+  VIDEO_SIGNING_SECRET: ${VIDEO_SIGNING_SECRET:?set VIDEO_SIGNING_SECRET}
+  PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:?set PAYMENT_WEBHOOK_SECRET}
+  PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:4010}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: edusphere
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: edusphere
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U edusphere -d edusphere"], interval: 5s, timeout: 3s, retries: 10 }
+    networks: [internal]            # NOT published to the host: private database networking
+    restart: unless-stopped
+
+  migrate:                           # one-shot: applies SQL migrations then exits
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    environment: *api-env
+    command: ["node", "node_modules/tsx/dist/cli.mjs", "apps/api/src/db/migrate.ts"]
+    depends_on: { postgres: { condition: service_healthy } }
+    networks: [internal]
+    restart: "no"
+
+  analytics:
+    build: { context: ., dockerfile: apps/analytics/Dockerfile }
+    environment: { PYTHON_SERVICE_TOKEN: "${PYTHON_SERVICE_TOKEN:?set PYTHON_SERVICE_TOKEN}" }
+    networks: [internal]            # internal only: reachable by the API, not by browsers
+    restart: unless-stopped
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    environment: *api-env
+    volumes: [storage:/app/storage]
+    depends_on:
+      postgres: { condition: service_healthy }
+      analytics: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    networks: [internal]
+    stop_grace_period: 15s          # API drains connections on SIGTERM
+    restart: unless-stopped
+
+  worker:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    environment: *api-env
+    command: ["node", "node_modules/tsx/dist/cli.mjs", "apps/api/src/worker.ts"]
+    volumes: [storage:/app/storage]
+    depends_on: { api: { condition: service_healthy } }
+    healthcheck: { disable: true }
+    networks: [internal]
+    stop_grace_period: 15s
+    restart: unless-stopped
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile, args: { API_URL: "http://api:4010" } }
+    depends_on: { api: { condition: service_healthy } }
+    networks: [internal]
+    restart: unless-stopped
+
+networks:
+  internal: {}
+volumes:
+  pgdata: {}
+  storage: {}

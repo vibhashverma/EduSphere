@@ -196,6 +196,16 @@ export function assessmentsRouter(ctx: Ctx) {
     ok(res, { ...meta, attemptsUsed: used });
   }));
 
+  // CSV question import: parsed/validated by the Python utility; returns a PREVIEW (nothing is saved until the author saves the draft).
+  r.post('/assessments/:id/import-csv', auth, asyncH(async (req, res) => {
+    const id = idParam(req); const a = await assessmentRow(id);
+    await assertCourseRole(db, req.user!, a.course_id, ...editRoles);
+    const b = parse(z.object({ csv: z.string().min(1).max(1_000_000) }), req.body);
+    const out = await ctx.grader.call<{ questions: unknown[]; errors: { line: number; error: string }[]; imported: number; rejected: number }>('/v1/imports/csv', { csv_text: b.csv });
+    await audit(db, req.user!.id, 'assessment.import_csv_preview', 'assessment', id, { courseId: a.course_id, imported: out.imported, rejected: out.rejected }, req.id);
+    ok(res, out);
+  }));
+
   // Versioned authoring ------------------------------------------------------------------
   r.post('/assessments/:id/versions', auth, asyncH(async (req, res) => {
     const id = idParam(req); const a = await assessmentRow(id);

@@ -1,0 +1,18 @@
+{
+  "request": "GET /v1/lessons/7877b5b7-5a13-46c5-a250-aaf02273ef04",
+  "status": 403,
+  "requestId": "7d4b0e66-8fc4-4a2d-bd45-bc4d14d5984f",
+  "body": {
+    "error": {
+      "code": "LESSON_LOCKED",
+      "message": "This lesson is locked",
+      "details": {
+        "reasons": [
+          "PREVIOUS_LESSON_INCOMPLETE",
+          "PREVIOUS_TOPIC_ASSESSMENT_NOT_PASSED"
+        ]
+      },
+      "requestId": "7d4b0e66-8fc4-4a2d-bd45-bc4d14d5984f"
+    }
+  }
+}

@@ -1,0 +1,157 @@
+# api-vitest — started 2026-11-28T05:45:49Z
+# command: npx vitest run --root apps/api --reporter=verbose
+
+ RUN  v5.1.2 C:/Users/hp/Desktop/EduSphere/apps/api
+
+ ✓ tests/assessments.test.ts > assessment attempts, grading correctness > learner view never exposes correct answers; staff view does 1575ms
+ ✓ tests/assessments.test.ts > assessment attempts, grading correctness > grades a perfect attempt (via Python service) and records exact scores 1592ms
+ ✓ tests/assessments.test.ts > assessment attempts, grading correctness > partial credit rules: wrong multi-select scores zero for that question; failing result recorded 1406ms
+ ✓ tests/assessments.test.ts > assessment attempts, grading correctness > unanswered questions are scored zero 1783ms
+ ✓ tests/assessments.test.ts > assessment attempts, grading correctness > rejects malformed answers: foreign question/option ids, duplicates, over-selection 1579ms
+ ✓ tests/assessments.test.ts > assessment attempts, grading correctness > option ids from a different question cannot be smuggled in 1538ms
+ ✓ tests/assessments.test.ts > attempt limits & duplicate protection > enforces the attempt limit server-side (max 2) 1358ms
+ ✓ tests/assessments.test.ts > attempt limits & duplicate protection > duplicate start requests return the same open attempt and do not consume extra attempts 1022ms
+ ✓ tests/assessments.test.ts > attempt limits & duplicate protection > concurrent start requests (race) cannot exceed the limit or create duplicate open attempts 1591ms
+ ✓ tests/assessments.test.ts > attempt limits & duplicate protection > concurrent start+submit cycles never exceed max attempts 1077ms
+ ✓ tests/assessments.test.ts > attempt limits & duplicate protection > resubmitting a graded attempt is idempotent and cannot change the score 1134ms
+ ✓ tests/assessments.test.ts > attempt limits & duplicate protection > concurrent duplicate submissions grade exactly once 1324ms
+ ✓ tests/assessments.test.ts > eligibility, deadlines, time limits > cannot start before required lessons are complete 1420ms
+ ✓ tests/assessments.test.ts > eligibility, deadlines, time limits > non-enrolled learners cannot attempt or even see the assessment 1296ms
+ ✓ tests/assessments.test.ts > eligibility, deadlines, time limits > rejects attempts after the deadline 1253ms
+ ✓ tests/assessments.test.ts > eligibility, deadlines, time limits > expired attempts cannot be submitted and still count toward the limit 1370ms
+ ✓ tests/assessments.test.ts > eligibility, deadlines, time limits > other users cannot read or submit someone else's attempt (IDOR) 1508ms
+ ✓ tests/assessments.test.ts > versioned content governance > published versions are immutable (API and database trigger) 1365ms
+ ✓ tests/assessments.test.ts > versioned content governance > a new draft version can be authored and published; in-flight attempts keep their version 1482ms
+ ✓ tests/assessments.test.ts > versioned content governance > questions are validated (single needs exactly one correct option) 1462ms
+ ✓ tests/assessments.test.ts > versioned content governance > learners cannot author or publish assessments 1043ms
+ ✓ tests/assessments.test.ts > failure path: grading dependency outage, retries, re-evaluation > when the Python service is down the attempt stays "submitted"; the worker grades it after recovery (retry-safe) 1338ms
+ ✓ tests/assessments.test.ts > failure path: grading dependency outage, retries, re-evaluation > jobs that keep failing become dead, are visible to admins and can be requeued 1284ms
+ ✓ tests/assessments.test.ts > failure path: grading dependency outage, retries, re-evaluation > re-evaluation is restricted to assessors/instructors of the course and is deterministic 1147ms
+ ✓ tests/incidents.test.ts > INCIDENT 1 — incorrect grades > a faulty grading dependency that inflates scores is rejected before anything is stored 2052ms
+ ✓ tests/incidents.test.ts > INCIDENT 1 — incorrect grades > integrity check unit cases 1140ms
+ ✓ tests/incidents.test.ts > INCIDENT 1 — incorrect grades > corrupted stored grade is detected by reconcile and repaired by a deterministic regrade 1270ms
+ ✓ tests/incidents.test.ts > INCIDENT 1 — incorrect grades > corrupted assignment grade percentage is detected 1453ms
+ ✓ tests/incidents.test.ts > INCIDENT 2 — duplicated attempts > a double-click / retry storm creates one attempt and one grading; the database independently forbids duplicates 1631ms
+ ✓ tests/incidents.test.ts > INCIDENT 2 — duplicated attempts > lowering the limit after learners already used attempts is detected; new attempts stay blocked 1338ms
+ ✓ tests/incidents.test.ts > INCIDENT 2 — duplicated attempts > stuck ungraded attempts are surfaced and recover once the dependency returns 1132ms
+ ✓ tests/incidents.test.ts > INCIDENT 3 — progress desynchronisation > prerequisites added AFTER learners progressed are flagged; completed work is not silently lost 1496ms
+ ✓ tests/incidents.test.ts > INCIDENT 3 — progress desynchronisation > progress pointing at a foreign course lesson and orphan "completed" enrollments are detected 1296ms
+ ✓ tests/incidents.test.ts > INCIDENT 4 — broken video access > expired playback links fail closed (403) and a fresh lesson request mints a working link 1113ms
+ ✓ tests/incidents.test.ts > INCIDENT 4 — broken video access > an asset that never became ready shows status "processing", is detected, and recovers via admin requeue 1073ms
+ ✓ tests/incidents.test.ts > INCIDENT 4 — broken video access > playback links are bound to the requesting user (a leaked URL does not work for someone else) 1253ms
+ ✓ tests/incidents.test.ts > INCIDENT 5 — incorrect certificate issuance > a grade revised below the pass mark after issuance is flagged, admins are alerted, revocation invalidates it 1711ms
+ ✓ tests/incidents.test.ts > INCIDENT 5 — incorrect certificate issuance > a certificate inserted outside the API (e.g. bad script) for an ineligible learner is detected 1145ms
+ ✓ tests/assignments.test.ts > assignment submission > learner submits; duplicate identical content is a no-op; new content creates version 2; limit enforced 2017ms
+ ✓ tests/assignments.test.ts > assignment submission > concurrent identical submissions create one row 1518ms
+ ✓ tests/assignments.test.ts > assignment submission > validation: empty submission, unknown file, others' file 1275ms
+ ✓ tests/assignments.test.ts > assignment submission > non-enrolled users cannot submit; deadline enforced unless late is allowed 1338ms
+ ✓ tests/assignments.test.ts > grading authorization & integrity > assessor grades with rubric; totals aggregated exactly; learner sees grade + feedback 1492ms
+ ✓ tests/assignments.test.ts > grading authorization & integrity > learners (incl. the author of the work) cannot grade or alter grades 1342ms
+ ✓ tests/assignments.test.ts > grading authorization & integrity > an assessor not assigned to this course cannot grade (resource-level) 1274ms
+ ✓ tests/assignments.test.ts > grading authorization & integrity > self-grading is blocked even for staff who are also learners 1470ms
+ ✓ tests/assignments.test.ts > grading authorization & integrity > validates rubric: every criterion once, no over-max, no negatives, no foreign criteria 1230ms
+ ✓ tests/assignments.test.ts > grading authorization & integrity > a grade can only be revised with a reason and every revision is preserved in history 1231ms
+ ✓ tests/assignments.test.ts > grading authorization & integrity > concurrent first-time grading by two assessors: exactly one wins, the other is told it is already graded 1467ms
+ ✓ tests/assignments.test.ts > grading authorization & integrity > stale submissions cannot be graded once a newer version exists 1082ms
+ ✓ tests/assignments.test.ts > grading authorization & integrity > after a passing grade no further submissions are accepted; after a failing grade resubmission is allowed 1345ms
+ ✓ tests/assignments.test.ts > grading authorization & integrity > grading queue is limited to the assessor's courses and excludes graded work 1379ms
+ ✓ tests/assignments.test.ts > grading authorization & integrity > grading fails safely (503) when the rubric service is down and writes nothing 1198ms
+ ✓ tests/certificates.test.ts > certificate eligibility & issuance (server-side) > is refused with a per-requirement breakdown when requirements are unmet 1565ms
+ ✓ tests/certificates.test.ts > certificate eligibility & issuance (server-side) > is refused when only lessons are done but the quiz/assignment is outstanding 1558ms
+ ✓ tests/certificates.test.ts > certificate eligibility & issuance (server-side) > a failing assignment grade keeps the learner ineligible 1269ms
+ ✓ tests/certificates.test.ts > certificate eligibility & issuance (server-side) > issues once when everything is met; Python prepares data; later calls are idempotent 1792ms
+ ✓ tests/certificates.test.ts > certificate eligibility & issuance (server-side) > concurrent issuance requests create exactly one certificate 1680ms
+ ✓ tests/certificates.test.ts > certificate eligibility & issuance (server-side) > request body cannot influence eligibility or content 1259ms
+ ✓ tests/certificates.test.ts > certificate eligibility & issuance (server-side) > requires an enrollment; other learners cannot obtain someone else's certificate 1294ms
+ ✓ tests/certificates.test.ts > certificate eligibility & issuance (server-side) > fails safely (503) without side effects if the certificate service is down; retry then succeeds 1488ms
+ ✓ tests/certificates.test.ts > certificate eligibility & issuance (server-side) > public verification returns minimal data; revocation invalidates; only admins can revoke 1852ms
+ ✓ tests/certificates.test.ts > certificate eligibility & issuance (server-side) > an enrollment that has a certificate cannot be cancelled 1152ms
+ ✓ tests/integrations.test.ts > signing primitives (unit) > webhook signature: valid, tampered body, wrong secret, stale timestamp, missing header 5ms
+ ✓ tests/integrations.test.ts > signing primitives (unit) > playback token: valid, expired, wrong user, wrong asset, tampered 1ms
+ ✓ tests/integrations.test.ts > signing primitives (unit) > storage adapter blocks path traversal 9ms
+ ✓ tests/integrations.test.ts > payment sandbox, webhooks, idempotency > paid course cannot be joined through the free enroll endpoint 1481ms
+ ✓ tests/integrations.test.ts > payment sandbox, webhooks, idempotency > checkout is idempotent (one pending payment per learner+course) 1181ms
+ ✓ tests/integrations.test.ts > payment sandbox, webhooks, idempotency > verified webhook activates the enrollment; duplicate delivery is a no-op 1078ms
+ ✓ tests/integrations.test.ts > payment sandbox, webhooks, idempotency > rejects bad signatures, tampered bodies and stale timestamps; nothing is activated 1193ms
+ ✓ tests/integrations.test.ts > payment sandbox, webhooks, idempotency > rejects an amount mismatch even with a valid signature and records no processed event 1253ms
+ ✓ tests/integrations.test.ts > payment sandbox, webhooks, idempotency > failed payment does not enroll; unknown payment reference is 404 1081ms
+ ✓ tests/integrations.test.ts > payment sandbox, webhooks, idempotency > sandbox pay endpoint drives the whole flow through the real webhook handler; others cannot pay for you 1295ms
+ ✓ tests/integrations.test.ts > video, files, notifications/email sandbox > video is processing until the worker marks it ready; playback URL appears only for entitled learners 1254ms
+ ✓ tests/integrations.test.ts > video, files, notifications/email sandbox > a locked video lesson gives no playback link to learners 970ms
+ ✓ tests/integrations.test.ts > video, files, notifications/email sandbox > video lessons must reference a video of the same course 1122ms
+ ✓ tests/integrations.test.ts > video, files, notifications/email sandbox > file upload validates type, size and emptiness; sanitises names 1101ms
+ ✓ tests/integrations.test.ts > video, files, notifications/email sandbox > file download: owner and the course's graders only; everyone else gets 404 1078ms
+ ✓ tests/integrations.test.ts > video, files, notifications/email sandbox > lesson material is downloadable only when the lesson is unlocked 1006ms
+ ✓ tests/integrations.test.ts > video, files, notifications/email sandbox > notifications create sandbox emails exactly once and honour preferences 1320ms
+ ✓ tests/capstone.test.ts > capstone: restricted lessons > forged client state (localStorage-style "unlocked" flags / extra body fields) has no effect 1419ms
+ ✓ tests/capstone.test.ts > capstone: restricted lessons > skipping ahead by completing lessons out of order is refused 1207ms
+ ✓ tests/capstone.test.ts > capstone: restricted lessons > a learner cannot edit course structure to remove locks (privilege escalation) 1318ms
+ ✓ tests/capstone.test.ts > capstone: restricted lessons > another learner's progress cannot be borrowed (progress is bound to the caller's enrollment) 1055ms
+ ✓ tests/capstone.test.ts > capstone: attempt limits > limit is enforced for sequential, parallel and "cancel then retry" patterns 1849ms
+ ✓ tests/capstone.test.ts > capstone: attempt limits > learners cannot raise max attempts or edit assessment settings 1335ms
+ ✓ tests/capstone.test.ts > capstone: attempt limits > attempt rows cannot be deleted/rewritten through the API (no such endpoints) 1405ms
+ ✓ tests/capstone.test.ts > capstone: grade integrity > score/passed/status fields supplied by the client are ignored; only server grading counts 1387ms
+ ✓ tests/capstone.test.ts > capstone: grade integrity > a learner cannot grade, revise, or request re-evaluation of anything 1381ms
+ ✓ tests/capstone.test.ts > capstone: grade integrity > database triggers/constraints also protect published question keys from direct tampering 1383ms
+ ✓ tests/capstone.test.ts > capstone: grade integrity > every grade change leaves an audit + history trail 1800ms
+ ✓ tests/capstone.test.ts > capstone: certificate issuance > cannot be forced with crafted requests at any point in the journey 2302ms
+ ✓ tests/capstone.test.ts > capstone: certificate issuance > enrollment status cannot be self-promoted to "completed" 2028ms
+ ✓ tests/capstone.test.ts > capstone: certificate issuance > unenrolled users and anonymous callers get no certificate 2144ms
+ ✓ tests/progression.test.ts > unlock rules (pure) > sequential: only first lesson unlocked initially 9ms
+ ✓ tests/progression.test.ts > unlock rules (pure) > non-sequential: everything is unlocked unless prerequisites say otherwise 2ms
+ ✓ tests/progression.test.ts > unlock rules (pure) > topic gate blocks the next topic until required assessments pass 3ms
+ ✓ tests/progression.test.ts > unlock rules (pure) > completed lessons stay completed 2ms
+ ✓ tests/progression.test.ts > progress & sequential unlocking (server-enforced) > outline reflects server-side lock state 2780ms
+ ✓ tests/progression.test.ts > progress & sequential unlocking (server-enforced) > cannot read or complete a locked lesson by calling the API directly 1531ms
+ ✓ tests/progression.test.ts > progress & sequential unlocking (server-enforced) > completing in order unlocks the next lesson; completion is idempotent 1653ms
+ ✓ tests/progression.test.ts > progress & sequential unlocking (server-enforced) > concurrent duplicate completion requests produce one progress row 1978ms
+ ✓ tests/progression.test.ts > progress & sequential unlocking (server-enforced) > progress persists across sessions (new login) and saves playback position 1589ms
+ ✓ tests/progression.test.ts > progress & sequential unlocking (server-enforced) > explicit prerequisite blocks even in non-sequential courses 1451ms
+ ✓ tests/progression.test.ts > progress & sequential unlocking (server-enforced) > next topic stays locked until the required assessment is passed 1681ms
+ ✓ tests/progression.test.ts > progress & sequential unlocking (server-enforced) > unenrolled learners and staff-only lookups: access rules 1613ms
+ ✓ tests/progression.test.ts > enrollment conflicts > concurrent enroll requests create exactly one enrollment 1132ms
+ ✓ tests/progression.test.ts > enrollment conflicts > cancel then re-enroll reactivates the same enrollment and keeps progress 1031ms
+ ✓ tests/progression.test.ts > enrollment conflicts > cannot enroll in an unpublished or unknown course 1332ms
+ ✓ tests/auth.test.ts > authentication > registers a learner, issues access token + httpOnly refresh cookie 927ms
+ ✓ tests/auth.test.ts > authentication > ignores attempts to self-assign privileged roles at registration 633ms
+ ✓ tests/auth.test.ts > authentication > rejects invalid input with a safe, consistent error shape 631ms
+ ✓ tests/auth.test.ts > authentication > rejects malformed JSON without leaking internals 587ms
+ ✓ tests/auth.test.ts > authentication > prevents duplicate registration (case-insensitive email) 935ms
+ ✓ tests/auth.test.ts > authentication > login failure is identical for unknown user and wrong password 644ms
+ ✓ tests/auth.test.ts > authentication > requires a valid bearer token; rejects forged and expired tokens 581ms
+ ✓ tests/auth.test.ts > authentication > rotates refresh tokens and revokes the whole family on reuse 766ms
+ ✓ tests/auth.test.ts > authentication > logout revokes the refresh token 1067ms
+ ✓ tests/auth.test.ts > authentication > disabled accounts lose access immediately, even with a valid token 848ms
+ ✓ tests/auth.test.ts > authentication > role changes apply immediately (token carries no roles) 854ms
+ ✓ tests/auth.test.ts > authentication > non-admins cannot use admin endpoints 655ms
+ ✓ tests/authoring.test.ts > CSV question import (Python utility wired into authoring) > previews a valid question bank without saving anything 1313ms
+ ✓ tests/authoring.test.ts > CSV question import (Python utility wired into authoring) > reports bad rows with line numbers and keeps good ones 1134ms
+ ✓ tests/authoring.test.ts > CSV question import (Python utility wired into authoring) > rejects a structurally invalid file with the validation message (400, not a masked 503) 1432ms
+ ✓ tests/authoring.test.ts > CSV question import (Python utility wired into authoring) > only course editors may import 1419ms
+ ✓ tests/authoring.test.ts > calendar sandbox (.ics deadline export) > enrolled learners get a valid RFC 5545 file; nothing is sent anywhere 1655ms
+ ✓ tests/authoring.test.ts > calendar sandbox (.ics deadline export) > requires enrollment; 404 when the assignment has no deadline 1361ms
+ ✓ tests/courses.test.ts > course management & resource-level authorization > catalog is paginated, searchable and only lists published courses 100ms
+ ✓ tests/courses.test.ts > course management & resource-level authorization > search input with SQL wildcards/injection is treated as literal text 30ms
+ ✓ tests/courses.test.ts > course management & resource-level authorization > unpublished courses are invisible (404) to non-staff and visible to staff 44ms
+ ✓ tests/courses.test.ts > course management & resource-level authorization > learners cannot create or edit courses; non-owner instructors cannot edit others' courses 101ms
+ ✓ tests/courses.test.ts > course management & resource-level authorization > an author can edit but cannot publish; publish requires instructor/admin and at least one lesson 175ms
+ ✓ tests/courses.test.ts > course management & resource-level authorization > publishing creates versions and change history is recorded 58ms
+ ✓ tests/courses.test.ts > course management & resource-level authorization > validates input and returns 404 for malformed ids without leaking details 48ms
+ ✓ tests/courses.test.ts > course management & resource-level authorization > prerequisites: must be same-course lessons and cycles are rejected 124ms
+ ✓ tests/courses.test.ts > course management & resource-level authorization > staff assignment requires the user to hold the matching global role 28ms
+ ✓ tests/courses.test.ts > course management & resource-level authorization > admin audit log contains course mutations with request ids 15ms
+ ✓ tests/api-docs.test.ts > API documentation stays in sync with the implementation > every implemented route is documented 9ms
+ ✓ tests/api-docs.test.ts > API documentation stays in sync with the implementation > every documented route is implemented (no stale docs) 1ms
+ ✓ tests/api-docs.test.ts > API documentation stays in sync with the implementation > OpenAPI + Postman are well-formed and cover all operations 17ms
+ ✓ tests/api-docs.test.ts > API documentation stays in sync with the implementation > the Assessment-13 core endpoints carry examples 6ms
+
+ Test Files  11 passed (11)
+      Tests  141 passed (141)
+   Start at  11:15:53
+   Duration  188.94s (tests 91%, import 9%)
+
+close timed out after 3000ms
+Tests closed successfully but something prevents 2 Vite servers from exiting
+You can try to identify the cause by enabling "hanging-process" reporter. See https://vitest.dev/guide/reporters.html#hanging-process-reporter
+# exit code: 0
+# finished 2026-11-28T05:49:06Z

@@ -1,0 +1,111 @@
+{
+  "request": "GET /v1/courses/217a1760-f54f-41a1-ba79-a40584d17735/analytics",
+  "status": 200,
+  "requestId": "de3fce81-52b7-4723-9fd0-2c074a518ec7",
+  "body": {
+    "data": {
+      "enrolled": 11,
+      "completion_rate_pct": "45.45",
+      "average_progress_pct": "63.64",
+      "distribution": {
+        "100": 5,
+        "0-24": 4,
+        "25-49": 1,
+        "50-74": 0,
+        "75-99": 1
+      },
+      "at_risk": [],
+      "learners": [
+        {
+          "learner_id": "32589bce-9c71-43d1-adba-b437b774cb0f",
+          "progress_pct": "80.00",
+          "risk_score": 0,
+          "at_risk": false,
+          "reasons": []
+        },
+        {
+          "learner_id": "92dd927c-fd5c-4ceb-8be7-496d70c1ba02",
+          "progress_pct": "40.00",
+          "risk_score": 3,
+          "at_risk": false,
+          "reasons": [
+            "R1: inactive for 14+ days"
+          ]
+        },
+        {
+          "learner_id": "01e02d89-d2e0-4821-9beb-7b37f22f77b4",
+          "progress_pct": "100.00",
+          "risk_score": 0,
+          "at_risk": false,
+          "reasons": []
+        },
+        {
+          "learner_id": "11671e99-5f21-4daf-b40c-589b4b2eb70a",
+          "progress_pct": "20.00",
+          "risk_score": 0,
+          "at_risk": false,
+          "reasons": []
+        },
+        {
+          "learner_id": "f925a948-4f30-4e75-86e6-c648b6aef6f6",
+          "progress_pct": "20.00",
+          "risk_score": 0,
+          "at_risk": false,
+          "reasons": []
+        },
+        {
+          "learner_id": "e8e83e42-9f0b-4985-b8e5-14639b59a702",
+          "progress_pct": "20.00",
+          "risk_score": 0,
+          "at_risk": false,
+          "reasons": []
+        },
+        {
+          "learner_id": "d2d2e450-0e80-4f29-9de5-f600a3fc1fbd",
+          "progress_pct": "20.00",
+          "risk_score": 0,
+          "at_risk": false,
+          "reasons": []
+        },
+        {
+          "learner_id": "fcb7ef3f-633c-451c-9efa-e54e28b005e8",
+          "progress_pct": "100.00",
+          "risk_score": 2,
+          "at_risk": false,
+          "reasons": [
+            "R4: two or more failed attempts"
+          ]
+        },
+        {
+          "learner_id": "e78a0a87-0b93-4b13-bbee-0149c1cb0b4b",
+          "progress_pct": "100.00",
+          "risk_score": 2,
+          "at_risk": false,
+          "reasons": [
+            "R4: two or more failed attempts"
+          ]
+        },
+        {
+          "learner_id": "0b9e24d6-ab39-4672-bb2c-7ab158ab20e6",
+          "progress_pct": "100.00",
+          "risk_score": 2,
+          "at_risk": false,
+          "reasons": [
+            "R4: two or more failed attempts"
+          ]
+        },
+        {
+          "learner_id": "201ad2d5-bf5b-49cf-aec8-dbec9c6a9c08",
+          "progress_pct": "100.00",
+          "risk_score": 2,
+          "at_risk": false,
+          "reasons": [
+            "R4: two or more failed attempts"
+          ]
+        }
+      ],
+      "rules_version": "1.0",
+      "totalLessons": 5
+    }
+  }
+}

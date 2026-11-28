@@ -1,0 +1,18 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	# Everything goes to Next.js, which proxies /api/* to the Express API over the private network.
+	reverse_proxy web:3000
+	# Operational endpoints are NOT exposed publicly (health/metrics stay on the internal network).
+	@internal path /metrics /ready
+	respond @internal 404
+}

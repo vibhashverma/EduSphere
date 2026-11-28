@@ -1,0 +1,16 @@
+# openapi-sync — started 2026-11-28T05:49:45Z
+# command: npx vitest run --root apps/api tests/api-docs.test.ts
+
+ RUN  v5.1.2 C:/Users/hp/Desktop/EduSphere/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  11:19:50
+   Duration  5.25s (import 85%, transform 12%, tests 1%, worker 1%)
+
+close timed out after 3000ms
+Tests closed successfully but something prevents 2 Vite servers from exiting
+You can try to identify the cause by enabling "hanging-process" reporter. See https://vitest.dev/guide/reporters.html#hanging-process-reporter
+# exit code: 0
+# finished 2026-11-28T05:49:58Z

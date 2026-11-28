@@ -1,0 +1,20 @@
+{
+  "health": {
+    "request": "GET /health",
+    "status": 200,
+    "requestId": "eab5fd57-f1f3-4e76-97ec-43787370123e",
+    "body": {
+      "status": "ok"
+    }
+  },
+  "ready": {
+    "request": "GET /ready",
+    "status": 200,
+    "requestId": "a87ed9e6-bc80-4d38-8ec5-05f499cc5f9f",
+    "body": {
+      "status": "ready",
+      "db": "up"
+    }
+  },
+  "metrics": "# TYPE edusphere_http_requests_total counter\nedusphere_http_requests_total 190\n# TYPE edusphere_http_5xx_total counter\nedusphere_http_5xx_total 0\nedusphere_http_responses_total{status=\"200\"} 147\nedusphere_http_responses_total{status=\"201\"} 8\nedusphere_http_responses_total{status=\"304\"} 27\nedusphere_http_responses_total{status=\"401\"} 5\nedusphere_http_responses_total{status=\"403\"} 3\n"
+}

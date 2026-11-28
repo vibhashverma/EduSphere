@@ -1,0 +1,16 @@
+node_modules
+**/node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+.localdb
+.test-storage
+storage
+reports
+videos
+evidence
+**/__pycache__
+**/.pytest_cache
+**/test-results

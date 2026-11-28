@@ -1,0 +1,50 @@
+﻿== backup ==
+dump: C:\Users\hp\Desktop\EduSphere\backups\edusphere-20261128-104200.dump (114 KB) sha256=510FAE5B5EAF485F...
+== restore into scratch database 'edusphere_restore_check' ==
+powershell : NOTICE:  database "edusphere_restore_check" does not exist, skipping
+At line:1 char:418
++ ... | Out-Null; powershell -NoProfile -File scripts\backup-restore-verify ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (NOTICE:  databa...exist, skipping:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+== compare row counts ==
+activity_events              source=42     restored=42     OK
+assessment_questions         source=3      restored=3      OK
+assessment_versions          source=1      restored=1      OK
+assessments                  source=1      restored=1      OK
+assignments                  source=1      restored=1      OK
+attempt_answers              source=9      restored=9      OK
+attempts                     source=3      restored=3      OK
+audit_logs                   source=78     restored=78     OK
+certificates                 source=1      restored=1      OK
+course_staff                 source=2      restored=2      OK
+course_versions              source=5      restored=5      OK
+courses                      source=6      restored=6      OK
+email_outbox                 source=15     restored=15     OK
+enrollments                  source=6      restored=6      OK
+files                        source=0      restored=0      OK
+grade_history                source=1      restored=1      OK
+grades                       source=1      restored=1      OK
+jobs                         source=19     restored=19     OK
+lesson_prerequisites         source=0      restored=0      OK
+lesson_progress              source=14     restored=14     OK
+lessons                      source=10     restored=10     OK
+notification_preferences     source=0      restored=0      OK
+notifications                source=15     restored=15     OK
+payments                     source=0      restored=0      OK
+question_options             source=8      restored=8      OK
+refresh_tokens               source=43     restored=43     OK
+roles                        source=5      restored=5      OK
+rubric_criteria              source=2      restored=2      OK
+rubric_scores                source=2      restored=2      OK
+rubrics                      source=1      restored=1      OK
+schema_migrations            source=1      restored=1      OK
+submissions                  source=2      restored=2      OK
+topics                       source=7      restored=7      OK
+user_roles                   source=14     restored=14     OK
+users                        source=13     restored=13     OK
+videos                       source=1      restored=1      OK
+webhook_events               source=0      restored=0      OK
+restored objects: foreign keys=62 indexes=79 triggers=2
+RESULT: PASSED - all 37 tables restored with identical row counts

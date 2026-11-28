@@ -1,0 +1,7 @@
+# Auto-loaded by `docker compose up` for LOCAL development only: publishes the web and API ports.
+# Production uses explicit -f files (see docker-compose.prod.yml) so nothing but Caddy (80/443) is published.
+services:
+  api:
+    ports: ["4010:4010"]
+  web:
+    ports: ["3000:3000"]

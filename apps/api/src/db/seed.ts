@@ -83,7 +83,7 @@ async function main() {
   must(await I.post(`/v1/assessment-versions/${quiz.draftVersionId}/publish`), 'publish quiz');
   const rubric = must(await I.post(`/v1/courses/${c1}/rubrics`, { title: 'Essay rubric', criteria: [{ title: 'Accuracy', maxPoints: 10 }, { title: 'Clarity', maxPoints: 10 }] }), 'rubric').body.data.id;
   const crit = (must(await I.get(`/v1/courses/${c1}/rubrics`), 'rubrics').body.data[0].criteria as { id: string }[]).map((c) => c.id);
-  const assignment = must(await I.post(`/v1/courses/${c1}/assignments`, { title: 'Reflection Essay', instructions: 'In 200 words, explain how a browser displays a web page.', rubricId: rubric, topicId: t2, passingPct: 60 }), 'assignment').body.data.id;
+  const assignment = must(await I.post(`/v1/courses/${c1}/assignments`, { title: 'Reflection Essay', instructions: 'In 200 words, explain how a browser displays a web page.', rubricId: rubric, topicId: t2, passingPct: 60, dueAt: new Date(Date.now() + 30 * 86400_000).toISOString() }), 'assignment').body.data.id;
   must(await I.post(`/v1/courses/${c1}/publish`, { note: 'Initial release' }), 'publish course');
 
   // ---- Course 2: paid (sandbox payments) ---------------------------------------------------------
