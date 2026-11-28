@@ -14,6 +14,8 @@ describe('authentication', () => {
     expect(r.body.data.user.roles).toEqual(['learner']);
     const cookie = (r.headers['set-cookie'] as unknown as string[])[0];
     expect(cookie).toMatch(/edu_refresh=/); expect(cookie).toMatch(/HttpOnly/i);
+    expect(cookie).toMatch(/Path=\/(;|$)/); // must be sent via the /api proxy prefix too (regression: was /v1/auth)
+    expect(cookie).toMatch(/SameSite=Lax/i);
     expect(r.headers['x-request-id']).toBeTruthy();
   });
 

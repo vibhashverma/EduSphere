@@ -19,10 +19,12 @@ const registerSchema = z.object({
 });
 const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1).max(128) });
 
+// Path is '/' because the browser reaches the API through a same-origin proxy prefix (/api). The cookie is httpOnly +
+// SameSite=Lax and is only ever read by the refresh/logout handlers.
 function setRefreshCookie(ctx: Ctx, res: Response, token: string) {
   res.cookie(COOKIE, token, {
     httpOnly: true, sameSite: 'lax', secure: ctx.cfg.NODE_ENV === 'production',
-    path: '/v1/auth', maxAge: ctx.cfg.REFRESH_TOKEN_TTL_DAYS * 86400_000,
+    path: '/', maxAge: ctx.cfg.REFRESH_TOKEN_TTL_DAYS * 86400_000,
   });
 }
 
@@ -103,7 +105,7 @@ export function authRouter(ctx: Ctx) {
   r.post('/logout', asyncH(async (req, res) => {
     const token = req.cookies?.[COOKIE] as string | undefined;
     if (token) await ctx.db.query('UPDATE refresh_tokens SET revoked_at=now() WHERE token_hash=$1 AND revoked_at IS NULL', [sha(token)]);
-    res.clearCookie(COOKIE, { path: '/v1/auth' });
+    res.clearCookie(COOKIE, { path: '/' });
     ok(res, { loggedOut: true });
   }));
 
