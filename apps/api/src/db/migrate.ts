@@ -12,7 +12,9 @@ export async function migrate(db: Db): Promise<string[]> {
   const applied = new Map((await db.query('SELECT name, checksum FROM schema_migrations')).rows.map((r) => [r.name, r.checksum]));
   const ran: string[] = [];
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()) {
-    const sql = readFileSync(path.join(dir, f), 'utf8');
+    const sql = readFileSync(path.join(dir, f), 'utf8').replace(/
+/g, '
+'); // line-ending-insensitive checksum
     const sum = createHash('sha256').update(sql).digest('hex');
     if (applied.has(f)) {
       if (applied.get(f) !== sum) throw new Error(`Migration ${f} was modified after being applied (checksum mismatch)`);
