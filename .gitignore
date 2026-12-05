@@ -16,3 +16,5 @@ playwright-report/
 *.log
 .test-storage/
 backups/
+
+backups/
