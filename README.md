@@ -5,10 +5,22 @@ submit assignments, receive rubric grades and earn verifiable certificates. Inst
 grade; administrators oversee. Built for the **EduSphere Project 05 assessment** (15 assessments + capstone).
 
 > **Honesty box.** Verified here: backend, Python services, frontend, E2E (real browser), backup/restore, OpenAPI sync.
-> **Written but NOT executed on this machine:** Docker/Compose files, GitHub Actions workflows, HTTPS/domain deployment
-> (no Docker, no GitHub remote, no cloud VM/domain). **Sandbox/mock integrations:** video provider, object storage
+> **Written but NOT executed on this machine:** Docker/Compose files, GitHub Actions workflows, custom-domain deployment
+> (no Docker; Azure App Service deployment IS live, see below). **Sandbox/mock integrations:** video provider, object storage
 > (local filesystem), email (outbox table), payments. **Not used:** Redis (none available; Postgres-backed queue instead).
 > Details: [PROJECT_STATUS.md](PROJECT_STATUS.md), [DECISIONS.md](DECISIONS.md).
+
+## 🌐 Live demo (Azure)
+
+- **Web app:** https://edusphere-web-4hwag.azurewebsites.net
+- **API + Swagger docs:** https://edusphere-api-4hwag.azurewebsites.net/docs
+- **Python service health:** https://edusphere-py-4hwag.azurewebsites.net/health
+
+Hosted on Azure App Service (B1 Linux, 3 apps; the worker runs inside the API process) with Azure Database for PostgreSQL
+Flexible Server, seeded with demo data (see seed accounts below). Deploy scripts: `scripts/azure-*.ps1`.
+Limitations: first request after idle can be slow (cold start); DB uses a public endpoint with firewall rules, not a private VNet;
+the sandbox pay endpoint is disabled in production; demo passwords are public, so do not enter real data. No custom domain/HTTPS cert of our own (Azure's default `*.azurewebsites.net` TLS only).
+
 
 | Layer | Tech | Port |
 |---|---|---|
